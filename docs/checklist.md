@@ -31,8 +31,7 @@
 
 ### 5) Dados históricos (simulação)
 
-* [ ] Populei a base histórica com o gerador canônico do repo [jornada_dados_nosql](https://github.com/sudoers-ai/jornada_dados_nosql) (`make lake-oltp args=--limpar`)
-* [ ] Verifiquei que os arquivos/tabelas foram criados (evidência no MinIO ou banco)
+* [ ] Vi a base histórica, que já vem carregada: `make conferir e=0` mostra os pedidos do transacional e as linhas do DW
 
 ### 6) CDC + Streaming
 
