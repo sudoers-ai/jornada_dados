@@ -222,11 +222,13 @@ cd jornada_dados
 ## Passo 5 — Subir e conferir
 
 ```bash
+make verificar
 make subir
 make status
 ```
 
-A primeira vez baixa as imagens (alguns GB): pode levar vários minutos. O
+O `make verificar` confere as portas e a memória: se ele mostrar um ❌, resolva antes
+de subir. A primeira vez baixa as imagens (alguns GB): pode levar vários minutos. O
 `make status` tem que mostrar os 8 serviços no ar:
 
 ```text

@@ -11,7 +11,7 @@
 SHELL := /bin/bash
 DC    := docker compose
 
-.PHONY: ajuda subir parar status conferir logs
+.PHONY: ajuda verificar subir parar derruba limpar status conferir logs
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -24,6 +24,9 @@ ajuda:  ## mostra esta ajuda
 	@echo "  3 debezium, 4 dbt, 5 airflow"
 	@echo ""
 
+verificar:   ## confere Docker, portas e memoria ANTES de subir
+	@bash scripts/verificar.sh
+
 subir:       ## sobe os 8 servicos em segundo plano (retoma de onde parou)
 	$(DC) up -d
 	@echo ""
@@ -33,6 +36,13 @@ subir:       ## sobe os 8 servicos em segundo plano (retoma de onde parou)
 
 parar:       ## para os servicos (MANTEM os dados dos volumes)
 	$(DC) stop
+
+# Nos outros repositorios da Jornada o `derruba` e um `docker compose down`. Aqui nao:
+# o down apagaria o catalogo do Spark, o dbt instalado e os conectores do aluno.
+derruba: parar  ## o mesmo que make parar (MANTEM tudo)
+
+limpar:      ## para tudo e APAGA os dados (recomeca do zero)
+	@SIM=$(SIM) bash scripts/limpar.sh
 
 status:      ## mostra os servicos e o que ja foi feito em cada etapa
 	@bash scripts/status.sh
