@@ -32,13 +32,12 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
   [Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
 
 
-## Estrutura da Fraude
+## Estrutura da Fraude (simulada)
 
-A fraude é usada para treinar o modelo de Machine Learning que será usado para identificar fraudes em tempo real. O ambiente dimensional (DataWarehouse) extrai os dados via ETL (DBT) e popula as informações no nosso Delta Lake para ser usado como ambiente analitico. Esse é um processo mais comum em ambientes de big data.
+Os geradores **simulam** a fraude; nenhuma tabela deste repositório a marca. O dbt leva os pedidos do transacional para o Delta Lake, o ambiente analítico, e o modelo que aponta a fraude é treinado, com outros dados, no [jornada_dados_ml](https://github.com/sudoers-ai/jornada_dados_ml).
 
-A fraude é encontrada no geohash (Lat/Lon) da pessoa que fez o pedido. Será considerado fraude qualquer posição geohash fora dos estados de SP, MG e RJ. Ou seja, caso a compra seja de uma posição fora dos estados, deverá ser marcada como fraude. 
-
-A fraude é encontrar no dispositivo da pessoa que fez o pedido. Será considerado fraude qualquer pedido que tenha um dispositivo diferente dos anteriores na hora da compra. Ou seja, se a pessoas comprou anteriormente com Iphone, e agora tentou comprar com um Samsung o pedido será marcado como fraude. 
+* **Geohash (Lat/Lon):** o pedido é feito numa posição fora dos estados de SP, MG e RJ.
+* **Dispositivo:** o pedido é feito num aparelho diferente do habitual da pessoa. Ou seja, ela sempre comprou com um Samsung e agora comprou com um Nokia.
 
 
 ## Perfil e responsabilidades

@@ -13,7 +13,7 @@ Escolha seu nível. Cada desafio tem **tarefas**, **evidências** (o que comprov
 <a id="nivel-junior"></a>
 ## 🔹 Nível Júnior — “Ponta a ponta funcional (base)”
 
-**Foco:** subir a stack, gerar dados, validar camadas e ver fraude aparecer.
+**Foco:** subir a stack, gerar dados, validar camadas e achar pedidos fora do padrão.
 
 **Tarefas**
 
@@ -21,20 +21,20 @@ Escolha seu nível. Cada desafio tem **tarefas**, **evidências** (o que comprov
 2. Criar buckets `raw/trusted/refined` e deixá-los públicos.
 3. Conferir a base histórica, que já vem carregada (`make conferir e=0`).
 4. Rodar `airflow_dags/liga_sudoers_streaming.py` e confirmar chegada contínua.
-5. Executar DBT e verificar materializações no DW.
+5. Executar DBT e verificar as materializações em Delta (bronze, silver e gold, no MinIO).
 6. Ler dados no Spark (read simples) e confirmar schema + count.
-7. Validar regras de fraude (geohash fora de SP/MG/RJ e troca de device).
+7. Achar, com SQL, pedidos fora do padrão: geohash fora de SP/MG/RJ e dispositivo diferente do habitual do cliente. Nenhuma tabela marca a fraude: **a regra é sua** (os geohashes de cada estado estão no [README](../README.md)).
 
 **Evidências mínimas**
 
 * Screenshot da UI do MinIO com `raw/trusted/refined` e objetos recentes.
-* Trecho do `dbt.log` com “completed successfully”.
+* Saída do `dbt run` com “Completed successfully” (o log fica dentro do container `spark`, em `/tmp/dbt_logs/`).
 * Saída de CLI (ou print) com contagem de linhas em `refined`.
-* 2 exemplos de registros marcados como fraude (um por regra).
+* 2 exemplos de pedidos fora do padrão (um por regra) e a consulta que os encontrou.
 
 **Entregáveis**
 
-* `CHECKLIST_JUNIOR.md` (modelo pronto que eu te entrego).
+* `CHECKLIST_JUNIOR.md`: uma cópia do [checklist](../docs/checklist.md) com os seus itens marcados.
 * 3–5 prints com legendas (“o que estou provando aqui?”).
 
 
@@ -50,7 +50,7 @@ Escolha seu nível. Cada desafio tem **tarefas**, **evidências** (o que comprov
 1. Validar Debezium publicando em Kafka (gerar alteração real no Postgres e ver o evento).
 2. Criar **um modelo dbt incremental** simples (sem alterar o que já existe) e adicionar **um teste** (ex.: `not null` ou `unique` em chave).
 3. Orquestrar **um mini-pipeline no Airflow**: ingestão → dbt → checagem (dummy/sensor).
-4. Expor uma **consulta de taxa de fraude por UF** (pode ser SQL simples no DW).
+4. Expor uma **consulta da taxa de pedidos fora do padrão por estado** (pode ser SQL simples no DW). Não há coluna de UF: derive o estado dos três primeiros caracteres do geohash e agrupe o que não for SP, MG ou RJ como “fora da área”.
 5. Documentar **pontos de falha** e **recuperação** (ex.: “se Kafka cair, o que reprocesso?”).
 
 **Evidências mínimas**
@@ -58,7 +58,7 @@ Escolha seu nível. Cada desafio tem **tarefas**, **evidências** (o que comprov
 * Log do conector Debezium “RUNNING” e tópico com mensagens novas.
 * Resultado do `dbt test` com sucesso.
 * DAG no Airflow “verde” (print da execução).
-* Resultado da consulta (tabela pequena com UF vs % fraude).
+* Resultado da consulta (tabela pequena: estado vs % de pedidos fora do padrão).
 
 **Entregáveis**
 

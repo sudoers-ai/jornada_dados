@@ -12,7 +12,7 @@
 ### 2) Subir a stack
 
 * [ ] `docker compose up --build` finalizado sem erros
-* [ ] `docker compose ps` mostra serviços “running/healthy” (ou `make status`: 8 de 8 no ar)
+* [ ] `docker compose ps` mostra os serviços como `Up` (ou `make status`: 8 de 8 no ar)
 * [ ] Consigo abrir `http://localhost:9000` (UI MinIO)
 
 ### 3) MinIO básico
@@ -47,10 +47,10 @@
 * [ ] Spark lê dados e confirma schema/contagem
 * [ ] `make conferir e=1`, `e=2` e `e=4` sem ❌
 
-### 8) Antifraude: sanity check
+### 8) Pedidos fora do padrão (a fraude simulada)
 
-* [ ] Geohash fora de **SP/MG/RJ** marcado como fraude
-* [ ] Mudança de **device** marcada como fraude
+* [ ] Achei, com SQL, pedidos com geohash fora de **SP/MG/RJ**
+* [ ] Achei, com SQL, pedidos num **device** diferente do habitual do cliente
 * [ ] Amostragem com % próxima a **1% histórico** e **5% streaming**
 
 ### 9) (Opcional) Airflow

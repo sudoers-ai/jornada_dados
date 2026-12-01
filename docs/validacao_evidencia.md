@@ -14,21 +14,21 @@ make conferir e=3    # uma etapa, item por item (0 a 5)
 
 | Evidência deste guia | Conferida em |
 |---|---|
-| 1, 2 e 3 (serviços, MinIO, buckets) | `make conferir e=0` |
+| 1, 2, 3 e 5 (serviços, MinIO, buckets, dados históricos) | `make conferir e=0` |
 | 6 (CDC funcionando) | `make conferir e=3` |
 | 8 (DBT aplicou modelos) | `make conferir e=4` |
 | 9 (Spark leu e escreveu) | `make conferir e=1` e `e=2` |
 | orquestração no Airflow | `make conferir e=5` |
 
 O `make conferir` olha se o rastro **existe** (o arquivo, a tabela, o
-conector rodando). As evidências 5, 7 e 10 (dados históricos, streaming e
-regras de fraude) dependem do que você gerou e analisou: essas continuam
-sendo conferidas por você, com os passos abaixo.
+conector rodando). As evidências 7 e 10 (streaming e pedidos fora do
+padrão) dependem do que você gerou e analisou: essas continuam sendo
+conferidas por você, com os passos abaixo.
 
 ## 1) Serviços no ar
 
 * **Comando:** `docker compose ps`
-* **Evidência:** todos os serviços relevantes como `Up (healthy)` ou `Up`.
+* **Evidência:** todos os 8 serviços como `Up`.
 * **Dica:** se algo reinicia, rode `docker compose logs -f <serviço>`.
 
 ## 2) MinIO acessível
@@ -68,7 +68,7 @@ sendo conferidas por você, com os passos abaixo.
 
 ## 8) DBT aplicou modelos
 
-* **Evidência A:** `dbt.log` sem erros (`dbt_project/logs/dbt.log`).
+* **Evidência A:** a saída do `dbt run` termina com “Completed successfully” (o log fica dentro do container `spark`, em `/tmp/dbt_logs/`).
 * **Evidência B:** objetos/tabelas materializadas conforme `models/`.
 * **Dica:** conferência cruzada: o que DBT promete em `models/` deve existir no destino.
 
@@ -77,8 +77,10 @@ sendo conferidas por você, com os passos abaixo.
 * **Evidência:** contagem de linhas esperada e schema correto nos datasets de saída (refined/Delta).
 * **Dica:** valide uma **amostra** e um **count**; não confie só no “job succeeded”.
 
-## 10) Regras de fraude respeitadas
+## 10) Pedidos fora do padrão (a fraude simulada)
 
-* **Geohash/UF:** registros fora de **SP/MG/RJ** marcados como fraude.
-* **Device drift:** mudança de device entre compras marca fraude.
+Nenhuma tabela marca a fraude: a evidência é a sua consulta e o que ela devolve.
+
+* **Geohash:** pedidos fora de **SP/MG/RJ** (os três primeiros caracteres não são `6gy`, `7h2` nem `75c`).
+* **Device drift:** pedidos num device diferente do mais usado pelo cliente.
 * **Proporção:** ~1% (histórico) e ~5% (streaming). Pequenas variações são aceitáveis, mas fuja de 0% ou 30%.

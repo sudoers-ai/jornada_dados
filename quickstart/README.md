@@ -62,6 +62,8 @@ Quando o Big Data nasceu, não era usando SQL para se extrair os dados.
  awk -F';' 'NR>1 {split($5, d, "-"); idade=2025-d[1]; if (idade >= 18 && idade <= 40) print $0}' quickstart/dim_pessoas.csv
 ```
 
+> Repare na segunda linha: ela devolve **12 F e 13 M**, mas o arquivo tem 20 pessoas, **10 e 10**. O `grep` não sabe o que é uma coluna: ele conta também as letras dos nomes. O `awk` sabe: `awk -F';' 'NR>1 {print $4}' quickstart/dim_pessoas.csv | sort | uniq -c`.
+
 ## MapReduce 
 
 Ver arquivo `quickstart/mapreduce.java`
