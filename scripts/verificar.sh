@@ -56,6 +56,7 @@ porta_ocupada() {
 
 conferir_porta() {   # porta, para que serve, container
   if [ "$(dono "$3")" = meu ] && no_ar "$3"; then ok "porta $1 ($2) em uso pelo próprio $3 — já está no ar"
+  elif [ "$(dono "$3")" = outro ] && no_ar "$3"; then :   # ja acusado acima, pelo nome
   elif porta_ocupada "$1"; then
     falha "porta $1 ($2) está ocupada por outro programa. Pare-o e confira de novo."
   else ok "porta $1 livre ($2)"; fi

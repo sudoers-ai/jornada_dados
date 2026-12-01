@@ -14,7 +14,7 @@ derivados, como Linux Mint e Pop!_OS).
 | 2 | Permissão para usar o Docker sem `sudo` | `sudo usermod -aG docker $USER` |
 | 3 | `make`, `git` e o Python dos geradores de dados | `sudo apt install make git python3-venv` |
 | 4 | O repositório | `git clone ...` |
-| 5 | Subir e conferir | `make subir` e `make status` |
+| 5 | Subir e conferir | `make verificar`, `make subir` e `make status` |
 
 > **Já tem Docker?** Confira com `docker compose version` (com espaço). Se
 > responder com um número de versão, pule para o passo 3.
@@ -120,11 +120,13 @@ cd jornada_dados
 ## Passo 5 — Subir e conferir
 
 ```bash
+make verificar
 make subir
 make status
 ```
 
-A primeira vez baixa as imagens (alguns GB): pode levar vários minutos. O
+O `make verificar` confere as portas e a memória: se ele mostrar um ❌, resolva antes
+de subir. A primeira vez baixa as imagens (alguns GB): pode levar vários minutos. O
 `make status` tem que mostrar os 8 serviços no ar:
 
 ```text
