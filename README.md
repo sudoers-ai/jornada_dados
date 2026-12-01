@@ -432,7 +432,7 @@ Conclua pelo menos o **desafio Júnior** deste repositório antes de ir para lá
 
 ## 🤖 Próximo passo — Machine Learning
 
-Aqui você marca e move as fraudes pela arquitetura. No próximo você **treina o modelo** que aponta quais pedidos revisar.
+Aqui você leva os pedidos, com e sem fraude, por toda a arquitetura. No próximo você **treina o modelo** que aponta quais pedidos revisar.
 
 👉 **[sudoers-ai/jornada_dados_ml](https://github.com/sudoers-ai/jornada_dados_ml)**
 
