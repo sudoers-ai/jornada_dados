@@ -162,8 +162,8 @@ OPTIONS (
 ```bash 
 pip install --upgrade pip
 
-pip install dbt-spark dbt-core
-pip install dbt-spark[session]
+# versões fixas e testadas: sem elas, o pip pode instalar um pré-lançamento (beta) do dbt-core
+pip install "dbt-core==1.12.7" "dbt-spark[session]==1.11.1"
 export PATH=~/.local/bin:$PATH
 
 ```
