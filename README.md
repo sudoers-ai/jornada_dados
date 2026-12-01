@@ -35,6 +35,44 @@ Este repositório demonstra o fluxo tradicional **OLTP → CDC → ETL/ELT → D
 
 [Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
 
+## 📺 Recursos complementares
+
+O curso [do Transacional ao Big Data](https://www.youtube.com/watch?v=ynrL9EMXX5A&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT) acompanha a Jornada inteira em vídeo. O Mapa 02 e o fechamento usam este repositório; a introdução e o Mapa 01 (transacional, dimensional, Apache Hop e dashboards) usam o [`liga_sudoers`](https://github.com/sudoers-ai/liga_sudoers).
+
+**Mapa Engenharia de Dados 02 — Do Transacional ao Big Data (este repositório)**
+- [Aula 01 - Olhando para o presente](https://www.youtube.com/watch?v=eMlWeO_bOyI&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=22)  
+- [Aula 02 - Git New Game](https://www.youtube.com/watch?v=FGNX5V7Ug-8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=23)  
+- [Aula 03 - Iniciando o New Game](https://www.youtube.com/watch?v=3qxYuwKE2FQ&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=24)  
+- [Aula 04 - SQL](https://www.youtube.com/watch?v=zKQw_96fhd8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=25)  
+- [Aula 05 - Ingestão e Processamento](https://www.youtube.com/watch?v=Zf_tqpZoC0w&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=26)  
+- [Aula 06 - Zona Raw](https://www.youtube.com/watch?v=vztJ0ni4oY8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=27)  
+- [Aula 07 - Zonas](https://www.youtube.com/watch?v=MPjxIrXJB6E&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=28)  
+- [Aula 08 - Zonas e Camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=29)  
+- [Aula 09 - Simulando Delta](https://www.youtube.com/watch?v=ErSE1YH3oOk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=30)  
+- [Aula 10 - Delta Lake](https://www.youtube.com/watch?v=BQwbPlHTvFk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=31)  
+- [Aula 11 - Delta e Parquet](https://www.youtube.com/watch?v=oZlhQDpP2o0&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=32)  
+- [Aula 12 - Formatos de Arquivos (Hudi, Delta, Iceberg)](https://www.youtube.com/watch?v=uqm6x2mjJuA&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=33)  
+- [Aula 13 - Fundamentos de Dados](https://www.youtube.com/watch?v=EK2eNzZT6lk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=34)  
+- [Aula 14 - Data Lake vs DW vs Lakehouse](https://www.youtube.com/watch?v=fypYvwFgwNQ&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=35)  
+- [Aula 15 - Ferramentas para Realtime](https://www.youtube.com/watch?v=PHh2s2NsfoQ&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=36)  
+- [Aula 16 - A importância da Durabilidade](https://www.youtube.com/watch?v=SbPvboEf5lE&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=37)  
+- [Aula 17 - Durabilidade: mão na massa](https://www.youtube.com/watch?v=RJDlf1eJiKk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=38)  
+- [Aula 18 - Streaming](https://www.youtube.com/watch?v=gnHJrsGMIQc&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=39)  
+- [Aula 19 - Entendendo o DBT](https://www.youtube.com/watch?v=8FlTcSvS_gU&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=40)  
+- [Aula 20 - DBT na prática](https://www.youtube.com/watch?v=EOar4HHU7wM&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=41)  
+- [Aula 21 - Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=42)  
+- [Aula 22 - Airflow na prática](https://www.youtube.com/watch?v=PjfHY-EWuZs&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=43)  
+- [Aula 23 - DataOps](https://www.youtube.com/watch?v=yTZyATYkNj8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=44)  
+
+**Qualidade, Governança e Tendências**
+- [Aula 01 - Qualidade em Dados](https://www.youtube.com/watch?v=FdxxQfWHMeQ&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=45)  
+- [Aula 02 - Governança de Dados](https://www.youtube.com/watch?v=SaSXiymcBUE&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=46)  
+- [Aula 03 - Ferramentas e metodologia para governança](https://www.youtube.com/watch?v=p-1COTAHoS4&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=47)  
+- [Aula 04 - Data Mesh](https://www.youtube.com/watch?v=NbyxUyfEU-w&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=48)  
+- [Aula 05 - Tendências](https://www.youtube.com/watch?v=12IF4meoeu8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=49)  
+
+Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
+
 ---
 
 ## 🕵️‍♂️ Como detectamos fraude (visão geral)
@@ -71,11 +109,13 @@ O DW extrai, transforma (DBT) e **povoa o Delta Lake**, base para analytics e tr
 ├── docker-compose.yml
 ├── kafka
 │   └── server.properties
+├── Makefile                  # atalhos: make status, make conferir e=N
 ├── postgresql-init
 │   └── 02_create_airflow_db.sql
 ├── quickstart
 │   ├── organizations.csv
 │   └── people.zip
+├── scripts                   # status.sh e conferir.sh (usados pelo Makefile)
 └── README.md
 ```
 
@@ -100,10 +140,16 @@ Para garantir que você não se perca durante o desafio, preparamos materiais de
 
 * [ ] **Python 3.x** instalado
 * [ ] **Docker** e **Docker Compose** instalados
+* [ ] **make** instalado (para os atalhos `make status` e `make conferir`)
 * [ ] Bibliotecas Python: `psycopg2`, `Faker`
-* [ ] Porta **9000** livre (MinIO UI)
+* [ ] Portas livres: **9000** e **9001** (MinIO), **8080** (Airflow), **5432** e **5433** (PostgreSQL), **8083** (Debezium), **9092** (Kafka), **2181** (Zookeeper), **7077**, **8081** e **8085** (Spark)
 
-> No Windows, use WSL2; no Mac, certifique-se de dar permissão de recursos (CPU/RAM) no Docker Desktop.
+**Passo a passo de instalação, do zero:**
+
+* 🪟 **Windows:** [docs/windows.md](./docs/windows.md) (WSL2 com Ubuntu, Docker, `make`, Python e o repositório)
+* 🐧 **Linux (Ubuntu):** [docs/linux.md](./docs/linux.md) (Docker, `make`, Python e o repositório)
+
+> No Windows, tudo roda no **terminal do Ubuntu (WSL2)**, e não no PowerShell; no Mac, certifique-se de dar permissão de recursos (CPU/RAM) no Docker Desktop.
 
 ---
 
@@ -111,7 +157,7 @@ Para garantir que você não se perca durante o desafio, preparamos materiais de
 
 ```bash
 sudo apt update
-sudo apt install docker-compose-plugin awscli
+sudo apt install docker-compose-plugin awscli make
 ```
 
 **Verificar versão (opcional):**
@@ -143,6 +189,88 @@ docker compose stop
 ```
 
 > **Validação rápida:** quando todos os serviços estiverem “healthy”, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
+
+### 🧭 Onde eu parei? Fiz certo?
+
+Dois atalhos respondem a essas perguntas olhando o **estado** do ambiente
+(objetos no MinIO, tabelas do Spark, conectores, DAGs), e não o que você
+digitou. Eles só leem: não alteram nada.
+
+```bash
+make status          # os 8 serviços e o que já foi feito em cada etapa
+make conferir e=2    # o detalhe de uma etapa, item por item
+```
+
+| Etapa | Roteiro | O que o `make conferir` olha |
+|---|---|---|
+| `e=0` | este README | serviços no ar, dados nos dois PostgreSQL, buckets `raw`, `trusted`, `refined` |
+| `e=1` | [quickstart](./quickstart/README.md) | `dim_pessoas.csv` no MinIO e a tabela `raw.dim_pessoas` |
+| `e=2` | [delta_lake](./delta_lake/README.md) | zonas raw, trusted e refined, tabelas Delta, DML e time travel |
+| `e=3` | [debezium](./debezium/README.md) | publicação, conectores `RUNNING`, tópico no Kafka, eventos no data lake |
+| `e=4` | [dbt_project](./dbt_project/README.md) | camadas bronze, silver e gold materializadas em Delta |
+| `e=5` | [airflow_dags](./airflow_dags/README.md) | usuário, scheduler, DAG ativa e executada com sucesso |
+
+O `make status` é o comando do **começo** de cada sessão de estudo. Depois
+do resumo das etapas, ele termina com uma linha ➡️ que diz qual é a próxima
+etapa e qual roteiro abrir. Por exemplo, para quem já criou os buckets:
+
+```
+  ➡️  Continue na etapa 1 - Modo old school: quickstart/README.md
+```
+
+O `make conferir e=N` é o comando do **fim** de cada etapa (o roteiro lembra
+você). Ele mostra um item por linha:
+
+| Símbolo | Quer dizer | O que fazer |
+|---|---|---|
+| ✅ | Está feito e está certo | Nada |
+| ❌ | Falta fazer, ou ficou diferente do esperado | O texto entre parênteses diz qual trecho do roteiro resolve. Corrija e confira de novo |
+| ⚠️ | Um lembrete (um serviço ainda subindo, um passo que precisa ser refeito) | Leia; não impede de seguir |
+
+> Quando há algum ❌, a última linha é `make: *** [...] Error 1`. Não é um erro
+> novo: é só o `make` avisando que a conferência não passou.
+
+`make ajuda` lista os outros atalhos (`make subir`, `make parar`,
+`make logs s=debezium`).
+
+> As tabelas do `spark-sql` ficam num catálogo que aceita **uma sessão por
+> vez**. Com um `spark-sql` aberto em outro terminal, o `make conferir` avisa
+> (⚠️) que não conseguiu ler as tabelas: saia com `exit;` e rode de novo.
+
+### 💾 O que sobrevive quando eu desligo?
+
+| O que você fez | `make parar` (ou `docker compose stop`) | `docker compose down` (recria os containers) |
+|---|---|---|
+| Arquivos e tabelas Delta no MinIO, dados dos PostgreSQL, usuário e histórico do Airflow | ficam | ficam (estão em volumes) |
+| Catálogo do `spark-sql` (os `CREATE SCHEMA` e `CREATE TABLE`) | fica | **é apagado** |
+| `dbt` instalado no container spark (`pip install`) | fica | **é apagado** |
+| Tópicos do Kafka e os dois conectores (Debezium e MinIO sink) | ficam | **são apagados** |
+| `airflow scheduler` (o processo que você iniciou no terminal) | **para** | **para** |
+
+Por isso, para encerrar uma sessão de estudo, use **`make parar`**, e não o
+`docker compose down`. Na volta (`make subir`), só o `airflow scheduler`
+precisa ser iniciado de novo.
+
+Recriou os containers? Os **dados** continuam no MinIO e nos PostgreSQL. O
+que volta a ser feito:
+
+* **Spark:** rode de novo os `CREATE SCHEMA` e `CREATE TABLE` do roteiro. As tabelas com `LOCATION 's3a://...'` voltam a enxergar os arquivos que já estão lá.
+* **dbt:** reinstale no container spark (seção *Instalando o DBT*).
+* **CDC:** cadastre de novo os dois conectores (os `curl ... --data @...json` do roteiro do Debezium).
+
+Nesse caso o `make conferir` mostra as tabelas do catálogo e o `dbt` como
+lembrete (⚠️), e os conectores como ❌ até serem recadastrados.
+
+### 🔁 Voltando para a sessão seguinte
+
+1. Na pasta do repositório, suba os serviços: `make subir`. Debezium e
+   Airflow levam cerca de 1 minuto.
+2. Rode `make status` e leia a linha com ➡️.
+3. Abra o roteiro que ela indica e continue de onde parou. Na dúvida sobre o
+   que já fez dentro da etapa, `make conferir e=N` mostra item por item.
+4. Ao terminar a etapa, rode o `make conferir e=N` dela.
+5. Ao fim da sessão, `make parar` (e não `docker compose down`: veja a tabela
+   acima).
 
 
 ## 🖥️ Modo Terminal — MinIO (S3 compatível)
@@ -229,7 +357,7 @@ pass:sudoers1234
 
 ## 🧭 Fluxo recomendado de estudo (passo a passo)
 
-Para não se perder na jornada, recomendamos fortemente que você acompanhe o seu progresso através do nosso **[Checklist do Aluno](./docs/checklist.md)** e valide cada etapa com o **[Guia de Validação por Evidências](./docs/validacao_evidencia.md)**!
+Para não se perder na jornada, recomendamos fortemente que você acompanhe o seu progresso através do nosso **[Checklist do Aluno](./docs/checklist.md)** e valide cada etapa com o **[Guia de Validação por Evidências](./docs/validacao_evidencia.md)**! No terminal, `make status` mostra onde você parou e `make conferir e=N` confere cada etapa.
 
 1. **Suba a stack** (`docker compose up --build`).
 2. **Valide o MinIO** (UI e buckets criados).
@@ -301,6 +429,6 @@ Conclua pelo menos o **desafio Júnior** deste repositório antes de ir para lá
 
 ---
 
-## 👉 Continue no `quickstart/README.md`
+## 👉 Continue no [quickstart/README.md](./quickstart/README.md)
 
 Lá você encontra o **roteiro guiado** para executar os scripts, validar cada etapa e conferir exemplos práticos de consulta/inspeção de dados.
