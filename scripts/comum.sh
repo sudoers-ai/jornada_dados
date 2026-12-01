@@ -22,7 +22,12 @@ else
 fi
 
 # estado do container: running, exited, ausente...
-estado() { docker inspect -f '{{.State.Status}}' "$1" 2>/dev/null || echo "ausente"; }
+# (para um container que nao existe, o docker devolve uma linha em branco)
+estado() {
+  local e
+  e=$(docker inspect -f '{{.State.Status}}' "$1" 2>/dev/null | tr -d '[:space:]')
+  echo "${e:-ausente}"
+}
 no_ar()  { [ "$(estado "$1")" = "running" ]; }
 
 # ------------------------------------------------------------- PostgreSQL

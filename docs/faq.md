@@ -76,7 +76,17 @@
 
 * O catálogo do Spark aceita uma sessão por vez. Saia do `spark-sql` com `exit;` no outro terminal e rode o `make conferir` de novo.
 
-**14) “Qual a ordem recomendada para não quebrar?”**
+**14) “O `make conferir` termina com `make: *** [...] Error 1`.”**
+
+* Não é um erro novo. Essa linha aparece sempre que a conferência acha um ❌: é o `make` avisando que o comando não passou.
+* O que importa são as linhas com ❌ acima dela: cada uma diz, entre parênteses, qual trecho do roteiro resolve.
+
+**15) “Voltei depois de uns dias e não lembro onde parei.”**
+
+* Rode `make subir` e, um minuto depois, `make status`. Ele mostra o que já está feito em cada etapa (✅) e o que falta (⬜), e a linha com ➡️ diz qual roteiro abrir.
+* O passo a passo está no [README](../README.md), em *Onde eu parei? Fiz certo?*.
+
+**16) “Qual a ordem recomendada para não quebrar?”**
 
 1. Subir stack → 2) MinIO/buckets → 3) Histórico → 4) CDC/Kafka →
 2. Streaming → 6) DBT → 7) Spark → 8) Validação de fraude → 9) Orquestração (Airflow).
