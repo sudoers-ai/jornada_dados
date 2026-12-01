@@ -131,6 +131,7 @@ Para garantir que você não se perca durante o desafio, preparamos materiais de
 * [👩‍💻 Perfis e Responsabilidades](./docs/perfis.md) — Entenda o papel do Engenheiro, Arquiteto, Cientista de Dados, etc.
 * [🧪 Desafios por Nível](./desafios/desafios.md) — Tarefas práticas divididas para níveis Júnior, Pleno e Sênior.
 * [🗄️ Parte 2 — o lado NoSQL](https://github.com/sudoers-ai/jornada_dados_nosql) — Cinco bancos não relacionais que servem de **origem** para esta arquitetura.
+* [🤖 Próximo passo — Machine Learning](https://github.com/sudoers-ai/jornada_dados_ml) — O modelo de fraude, do primeiro baseline à API e ao monitoramento.
 
 > **Dica**: ao longo do desafio, use o Checklist e tente enxergar suas tarefas sob cada um dos perfis profissionais. Isso acelera sua visão de arquitetura.
 
@@ -426,6 +427,18 @@ E o caminho de volta: o Neo4j exporta um **score de risco por pessoa**, calculad
 ### Pré-requisito
 
 Conclua pelo menos o **desafio Júnior** deste repositório antes de ir para lá. A trilha NoSQL assume que você já viu o pipeline relacional funcionando ponta a ponta.
+
+---
+
+## 🤖 Próximo passo — Machine Learning
+
+Aqui você marca e move as fraudes pela arquitetura. No próximo você **treina o modelo** que aponta quais pedidos revisar.
+
+👉 **[sudoers-ai/jornada_dados_ml](https://github.com/sudoers-ai/jornada_dados_ml)**
+
+São 11 etapas guiadas: imputação, feature engineering, codificação (OHE e TE-OOF), escala, regularização, comparação de modelos, threshold, MLflow, API e monitoramento.
+
+Ele **não depende desta stack**: sobe com Docker e `make` e traz os próprios dados, então os ids de lá não são os daqui.
 
 ---
 
