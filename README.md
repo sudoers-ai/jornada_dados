@@ -169,6 +169,12 @@ Os dois têm que responder com um número de versão.
 
 ## ▶️ Como executar (primeiros passos em 10 minutos)
 
+**Antes de subir**, confira o Docker, as portas e a memória:
+
+```bash
+make verificar
+```
+
 **Primeira execução (build completo):**
 
 ```bash
@@ -229,8 +235,8 @@ você). Ele mostra um item por linha:
 > Quando há algum ❌, a última linha é `make: *** [...] Error 1`. Não é um erro
 > novo: é só o `make` avisando que a conferência não passou.
 
-`make ajuda` lista os outros atalhos (`make subir`, `make parar`,
-`make logs s=debezium`).
+`make ajuda` lista os outros atalhos (`make verificar`, `make subir`,
+`make parar`, `make limpar`, `make logs s=debezium`).
 
 > As tabelas do `spark-sql` ficam num catálogo que aceita **uma sessão por
 > vez**. Com um `spark-sql` aberto em outro terminal, o `make conferir` avisa
@@ -238,17 +244,21 @@ você). Ele mostra um item por linha:
 
 ### 💾 O que sobrevive quando eu desligo?
 
-| O que você fez | `make parar` (ou `docker compose stop`) | `docker compose down` (recria os containers) |
-|---|---|---|
-| Arquivos e tabelas Delta no MinIO, dados dos PostgreSQL, usuário e histórico do Airflow | ficam | ficam (estão em volumes) |
-| Catálogo do `spark-sql` (os `CREATE SCHEMA` e `CREATE TABLE`) | fica | **é apagado** |
-| `dbt` instalado no container spark (`pip install`) | fica | **é apagado** |
-| Tópicos do Kafka e os dois conectores (Debezium e MinIO sink) | ficam | **são apagados** |
-| `airflow scheduler` (o processo que você iniciou no terminal) | **para** | **para** |
+| O que você fez | `make parar` (ou `docker compose stop`) | `docker compose down` (recria os containers) | `make limpar` (recomeça do zero) |
+|---|---|---|---|
+| Arquivos e tabelas Delta no MinIO, dados dos PostgreSQL, usuário e histórico do Airflow | ficam | ficam (estão em volumes) | **são apagados** |
+| Catálogo do `spark-sql` (os `CREATE SCHEMA` e `CREATE TABLE`) | fica | **é apagado** | **é apagado** |
+| `dbt` instalado no container spark (`pip install`) | fica | **é apagado** | **é apagado** |
+| Tópicos do Kafka e os dois conectores (Debezium e MinIO sink) | ficam | **são apagados** | **são apagados** |
+| `airflow scheduler` (o processo que você iniciou no terminal) | **para** | **para** | **para** |
 
 Por isso, para encerrar uma sessão de estudo, use **`make parar`**, e não o
-`docker compose down`. Na volta (`make subir`), só o `airflow scheduler`
+`docker compose down`. (`make derruba` faz o mesmo que o `make parar`: existe
+para quem vem dos outros repositórios da Jornada.) Na volta (`make subir`), só o `airflow scheduler`
 precisa ser iniciado de novo.
+
+O `make limpar` mostra o que vai apagar e pede que você digite `APAGAR`. Na subida
+seguinte, a base histórica (15.271 pedidos) é recriada, e a trilha recomeça do início.
 
 Recriou os containers? Os **dados** continuam no MinIO e nos PostgreSQL. O
 que volta a ser feito:

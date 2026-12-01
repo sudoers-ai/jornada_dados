@@ -70,7 +70,7 @@
 
 * Outro programa (ou outro projeto Docker) está usando uma das portas da trilha. A mensagem diz qual.
 * As portas estão na lista de pré-requisitos do [README](../README.md). A 8080 (Airflow) e a 5432 (PostgreSQL) são as que mais colidem.
-* Pare o programa que ocupa a porta e rode `make subir` de novo.
+* Pare o programa que ocupa a porta e rode `make subir` de novo. O `make verificar` confere todas as portas de uma vez.
 
 **13) “O `make conferir` avisa que há um `spark-sql` aberto.”**
 
@@ -96,3 +96,8 @@
 6. Streaming.
 7. dbt.
 8. Airflow.
+
+**17) “Quero recomeçar do zero.”**
+
+* `make limpar` apaga os containers e os volumes **deste** repositório: mostra a lista antes e pede que você digite `APAGAR`. Depois, `make subir` recria a base histórica.
+* Só quer encerrar a sessão? Use `make parar`: ele mantém tudo.
