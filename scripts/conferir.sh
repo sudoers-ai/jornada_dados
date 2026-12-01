@@ -251,7 +251,7 @@ case "$e" in
   # o dbt e instalado com pip DENTRO do container: some se o container for recriado
   if LIMITE=30 dex spark bash -c 'export PATH=~/.local/bin:$PATH; command -v dbt' >/dev/null; then passou "dbt instalado no container spark"
   elif [ "$falhas" = "$antes" ]; then lembrete "as três camadas existem, mas o dbt não está mais instalado no container spark (ele some quando o container é recriado): reinstale para rodar de novo, inclusive pela DAG do Airflow (Instalando o DBT)"
-  else falhou "dbt não está instalado no container spark (Instalando o DBT: pip install dbt-spark dbt-core)"; fi
+  else falhou "dbt não está instalado no container spark (dbt_project/README.md, Instalando o DBT)"; fi
   ;;
 
 # --------------------------------------------------------------------------
