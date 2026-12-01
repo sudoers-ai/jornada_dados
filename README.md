@@ -154,18 +154,16 @@ Para garantir que você não se perca durante o desafio, preparamos materiais de
 
 ---
 
-## ⚙️ Instalação do Docker Compose
+## ⚙️ Instalação
 
-```bash
-sudo apt update
-sudo apt install docker-compose-plugin awscli make
-```
-
-**Verificar versão (opcional):**
+Siga o passo a passo do seu sistema: [Windows](./docs/windows.md) ou [Linux (Ubuntu)](./docs/linux.md). Ele instala o Docker com o Compose, o `make`, o `git` e o Python. No fim, confira:
 
 ```bash
 docker compose version
+make --version
 ```
+
+Os dois têm que responder com um número de versão.
 
 ---
 
@@ -311,6 +309,15 @@ mc anonymous set public local/refined
 ```
 
 ## 🧰 (Opcional) Usando AWS CLI com MinIO
+
+**Instalar a AWS CLI** (Ubuntu ou WSL; o `apt` do Ubuntu 24.04 não tem o pacote `awscli`):
+
+```bash
+sudo apt install -y unzip curl
+curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" -o /tmp/awscliv2.zip
+unzip -q /tmp/awscliv2.zip -d /tmp && sudo /tmp/aws/install
+aws --version
+```
 
 **Configurar perfil:**
 
