@@ -210,8 +210,28 @@ make conferir e=2    # o detalhe de uma etapa, item por item
 | `e=4` | [dbt_project](./dbt_project/README.md) | camadas bronze, silver e gold materializadas em Delta |
 | `e=5` | [airflow_dags](./airflow_dags/README.md) | usuário, scheduler, DAG ativa e executada com sucesso |
 
-Cada ❌ diz, entre parênteses, qual trecho do roteiro resolve. `make ajuda`
-lista os outros atalhos (`make subir`, `make parar`, `make logs s=debezium`).
+O `make status` é o comando do **começo** de cada sessão de estudo. Depois
+do resumo das etapas, ele termina com uma linha ➡️ que diz qual é a próxima
+etapa e qual roteiro abrir. Por exemplo, para quem já criou os buckets:
+
+```
+  ➡️  Continue na etapa 1 - Modo old school: quickstart/README.md
+```
+
+O `make conferir e=N` é o comando do **fim** de cada etapa (o roteiro lembra
+você). Ele mostra um item por linha:
+
+| Símbolo | Quer dizer | O que fazer |
+|---|---|---|
+| ✅ | Está feito e está certo | Nada |
+| ❌ | Falta fazer, ou ficou diferente do esperado | O texto entre parênteses diz qual trecho do roteiro resolve. Corrija e confira de novo |
+| ⚠️ | Um lembrete (um serviço ainda subindo, um passo que precisa ser refeito) | Leia; não impede de seguir |
+
+> Quando há algum ❌, a última linha é `make: *** [...] Error 1`. Não é um erro
+> novo: é só o `make` avisando que a conferência não passou.
+
+`make ajuda` lista os outros atalhos (`make subir`, `make parar`,
+`make logs s=debezium`).
 
 > As tabelas do `spark-sql` ficam num catálogo que aceita **uma sessão por
 > vez**. Com um `spark-sql` aberto em outro terminal, o `make conferir` avisa
@@ -240,6 +260,17 @@ que volta a ser feito:
 
 Nesse caso o `make conferir` mostra as tabelas do catálogo e o `dbt` como
 lembrete (⚠️), e os conectores como ❌ até serem recadastrados.
+
+### 🔁 Voltando para a sessão seguinte
+
+1. Na pasta do repositório, suba os serviços: `make subir`. Debezium e
+   Airflow levam cerca de 1 minuto.
+2. Rode `make status` e leia a linha com ➡️.
+3. Abra o roteiro que ela indica e continue de onde parou. Na dúvida sobre o
+   que já fez dentro da etapa, `make conferir e=N` mostra item por item.
+4. Ao terminar a etapa, rode o `make conferir e=N` dela.
+5. Ao fim da sessão, `make parar` (e não `docker compose down`: veja a tabela
+   acima).
 
 
 ## 🖥️ Modo Terminal — MinIO (S3 compatível)
