@@ -122,7 +122,6 @@ spark-sql \
   --conf "spark.hadoop.fs.s3a.path.style.access=true" \
   --conf "spark.hadoop.fs.s3a.impl=org.apache.hadoop.fs.s3a.S3AFileSystem" \
   --conf "spark.hadoop.fs.s3a.connection.ssl.enabled=false"
-  --packages io.delta:delta-spark_2.12:3.2.1,io.delta:delta-storage-3.2.1
 ```
 
 

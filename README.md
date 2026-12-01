@@ -75,12 +75,14 @@ Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva noss
 
 ---
 
-## 🕵️‍♂️ Como detectamos fraude (visão geral)
+## 🕵️‍♂️ A fraude que os geradores simulam
 
-* **Localização (geohash)**: compras **fora de SP, MG e RJ** são marcadas como fraude.
-* **Dispositivo**: se o cliente mudar o device (ex.: antes iPhone, agora Samsung), o pedido é marcado como suspeito.
+Os geradores **simulam** pedidos fora do padrão. Este repositório **não detecta nem marca** fraude: nenhuma tabela tem essa coluna. Ele leva os pedidos, com e sem fraude, por toda a arquitetura.
 
-O DW extrai, transforma (DBT) e **povoa o Delta Lake**, base para analytics e treino de modelos de ML (detecção em tempo quase real).
+* **Localização (geohash)**: pedidos feitos **fora de SP, MG e RJ**. Os três primeiros caracteres dizem a região: `6gy` é SP, `7h2` é MG e `75c` é RJ.
+* **Dispositivo**: pedidos feitos num aparelho diferente do habitual do cliente (ex.: sempre Samsung e, de repente, Nokia).
+
+O dbt lê o transacional e **povoa o Delta Lake**, base para analytics. Quem treina o modelo que aponta a fraude, com os próprios dados, é o [jornada_dados_ml](https://github.com/sudoers-ai/jornada_dados_ml).
 
 ---
 
@@ -88,33 +90,31 @@ O DW extrai, transforma (DBT) e **povoa o Delta Lake**, base para analytics e tr
 
 ```bash
 .
-├── airflow_dags
+├── airflow_dags              # geradores de streaming e CDC, e a DAG do dbt
 ├── dbt_project
 │   ├── dbt_project.yml
-│   ├── logs
-│   │   └── dbt.log
-│   ├── models
-│   │   └── example_model.sql
+│   ├── macros
+│   ├── models                # bronze, silver e gold
 │   └── profiles.yml
-├── debezium-init
+├── debezium
 │   ├── 01_enable_replication.sql
 │   ├── connect-log4j.properties
-│   └── postgres-connector.json
+│   ├── debezium-postgres.json
+│   └── minio-sink.json
 ├── delta_lake
 │   ├── entrypoint.sh
 │   ├── jars
-│   │   ├── delta-core_2.12-2.4.0.jar
-│   │   └── delta-storage-2.4.0.jar
-│   └── pyspark
+│   ├── pyspark
+│   └── spark-defaults.conf
+├── desafios
 ├── docker-compose.yml
+├── docs                      # checklist, FAQ, instalação no Windows e no Linux
 ├── kafka
-│   └── server.properties
 ├── Makefile                  # atalhos: make status, make conferir e=N
-├── postgresql-init
-│   └── 02_create_airflow_db.sql
+├── postgresql-init           # dados iniciais do transacional e do DW
 ├── quickstart
-│   ├── organizations.csv
-│   └── people.zip
+│   ├── dim_pessoas.csv
+│   └── mapreduce.java
 ├── scripts                   # status.sh e conferir.sh (usados pelo Makefile)
 └── README.md
 ```
@@ -189,7 +189,7 @@ docker compose up
 docker compose stop
 ```
 
-> **Validação rápida:** quando todos os serviços estiverem “healthy”, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
+> **Validação rápida:** quando o `docker compose ps` mostrar os 8 serviços como `Up`, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
 
 ### 🧭 Onde eu parei? Fiz certo?
 
@@ -363,12 +363,11 @@ Para não se perder na jornada, recomendamos fortemente que você acompanhe o se
 1. **Suba a stack** (`docker compose up --build`).
 2. **Valide o MinIO** (UI e buckets criados).
 3. **Confira a base histórica**, que já vem carregada: `make conferir e=0` mostra os pedidos do transacional e as linhas da `fato_pedidos` no DW.
-4. **Ative CDC (Debezium)** e confirme publicação no **Kafka**.
-5. **Execute o streaming** (`airflow_dags/liga_sudoers_streaming.py`) e valide novos eventos.
-6. **Rode DBT** para transformar e carregar o DW.
-7. **Consuma no Spark** e confirme camadas **raw/trusted/refined** no Delta Lake.
-8. **Valide amostras de fraude** (geohash fora de SP/MG/RJ e troca de device).
-9. **(Opcional)** Orquestre tudo no **Airflow** (pipelines agendados).
+4. **Consuma no Spark** ([quickstart](./quickstart/README.md) e [delta_lake](./delta_lake/README.md)) e confirme as camadas **raw/trusted/refined** e as tabelas Delta.
+5. **Ative CDC (Debezium)** e confirme publicação no **Kafka**.
+6. **Execute o streaming** (`airflow_dags/liga_sudoers_streaming.py`) e valide novos eventos.
+7. **Rode o dbt** para montar as camadas **bronze/silver/gold** em Delta.
+8. **(Opcional)** Orquestre o dbt no **Airflow**.
 
 > **Pro tip:** ao final de cada etapa, anote 3 sinais de “OK” (ex.: tabela com linhas, arquivo no MinIO, mensagem no Kafka). Isso evita “perder-se” no meio do lab.
 
@@ -412,7 +411,7 @@ Lá você sobe cinco bancos não relacionais, cada um resolvendo um problema que
 
 ### Como os dois repositórios se conectam
 
-O repositório NoSQL é **origem** deste aqui. Ele usa o mesmo universo Liga Sudoers, gerado com a **mesma semente** — então `pessoas.id = 1` é a **mesma pessoa** nos dois lados. Isso é o que permite seguir um cliente atravessando a arquitetura inteira.
+O repositório NoSQL é **origem** deste aqui. Ele usa o mesmo universo Liga Sudoers, gerado com uma **semente fixa**. Os dados que já vêm carregados aqui são **outros**: só depois da carga opcional (ponte 1, abaixo) `pessoas.id = 1` é a **mesma pessoa** nos dois lados, e dá para seguir um cliente atravessando a arquitetura inteira.
 
 São três pontes:
 

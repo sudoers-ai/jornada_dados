@@ -14,13 +14,14 @@
 
 **3) “Debezium não captura alterações.”**
 
-* Certifique-se que o Postgres está com `wal_level=logical` e demais configs ativadas (vide `debezium-init/01_enable_replication.sql`).
+* Certifique-se que o Postgres está com `wal_level=logical` e demais configs ativadas (vide `debezium/01_enable_replication.sql`).
 * Veja se o **conector** foi registrado e está `RUNNING` nos logs.
 * Gere uma alteração **real** no banco transacional para testar.
 
 **4) “Kafka sem eventos.”**
 
 * Cheque se os tópicos foram criados.
+* Veja se o Kafka está de pé: `docker compose ps -a`. Se ele aparecer como `Exited` (acontece com a máquina carregada), `make subir` o liga de novo.
 * Garanta que o Debezium está apontando para o Kafka correto.
 * Revise variáveis de ambiente nos containers relacionados.
 
@@ -28,7 +29,7 @@
 
 * Verifique `dbt_project/profiles.yml` e o path do profile local.
 * Confirme permissões/credenciais do destino.
-* Veja `dbt_project/logs/dbt.log` para a causa exata.
+* A causa exata aparece na saída do `dbt run`. O log fica dentro do container `spark`: `docker exec spark cat /tmp/dbt_logs/dbt.log/dbt.log`.
 
 **6) “Spark executa mas não vejo dados no refined.”**
 
@@ -36,12 +37,11 @@
 * Cheque contagens de linha e schemas intermediários.
 * Logs do Spark indicam se houve erro silencioso no write.
 
-**7) “As fraudes não aparecem.”**
+**7) “Não acho os pedidos fora do padrão.”**
 
-* Gere amostra suficiente (dados históricos + streaming).
-* Teste manualmente um registro **fora de SP/MG/RJ**.
-* Force mudança de **device** para um mesmo cliente.
-* Se a taxa cair para ~0%, revise regras de marcação no fluxo.
+* Nenhuma tabela marca a fraude: você aplica a regra com SQL (geohash fora de SP/MG/RJ, ou dispositivo diferente do habitual do cliente).
+* Compare com o dispositivo **mais usado** pelo cliente. Comparando só com o pedido anterior, a volta ao aparelho de sempre também aparece, e a conta dobra.
+* A base que já vem carregada tem cerca de 1% de pedidos assim. Para gerar mais, rode o streaming (cerca de 5%).
 
 **8) “Containers reiniciam em loop.”**
 
@@ -88,5 +88,11 @@
 
 **16) “Qual a ordem recomendada para não quebrar?”**
 
-1. Subir stack → 2) MinIO/buckets → 3) Histórico → 4) CDC/Kafka →
-2. Streaming → 6) DBT → 7) Spark → 8) Validação de fraude → 9) Orquestração (Airflow).
+1. Subir a stack.
+2. MinIO e buckets.
+3. Conferir a base histórica.
+4. Spark: raw, trusted, refined e Delta.
+5. CDC e Kafka.
+6. Streaming.
+7. dbt.
+8. Airflow.
