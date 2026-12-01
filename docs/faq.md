@@ -21,7 +21,7 @@
 **4) “Kafka sem eventos.”**
 
 * Cheque se os tópicos foram criados.
-* Veja se o Kafka está de pé: `docker compose ps -a`. Se ele aparecer como `Exited` (acontece com a máquina carregada), `make subir` o liga de novo.
+* Veja se o Kafka está de pé: `docker compose ps -a`. Com a máquina carregada, ele pode cair na subida e volta sozinho em um ou dois minutos. Se continuar como `Exited`, rode `make subir`.
 * Garanta que o Debezium está apontando para o Kafka correto.
 * Revise variáveis de ambiente nos containers relacionados.
 
