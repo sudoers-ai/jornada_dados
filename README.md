@@ -71,6 +71,14 @@ O curso [do Transacional ao Big Data](https://www.youtube.com/watch?v=ynrL9EMXX5
 - [Aula 04 - Data Mesh](https://www.youtube.com/watch?v=NbyxUyfEU-w&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=48)  
 - [Aula 05 - Tendências](https://www.youtube.com/watch?v=12IF4meoeu8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=49)  
 
+**📖 Artigos**
+
+Para ler com calma, no Medium, ou assistir na playlist
+[A História do Bit](https://www.youtube.com/playlist?list=PLN6BLxkzCZuM) (opcional):
+
+- [Um pouco sobre processamento massivo paralelo](https://medium.com/@aquino.vale/um-pouco-sobre-processamento-massivo-paralelo-5111ea82dfce): MapReduce e Spark
+- [O Grão, o Dado e a Máquina](https://medium.com/@aquino.vale/cap%C3%ADtulo-3-o-gr%C3%A3o-o-dado-e-a-m%C3%A1quina-a-nova-cadeia-produtiva-digital-8bac3aab6705): armazenamento e processamento distribuído · [📺 vídeo](https://www.youtube.com/watch?v=G5k9r8bG_yQ&list=PLN6BLxkzCZuM)
+
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
 
 ---
