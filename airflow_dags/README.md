@@ -27,14 +27,7 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
     cd airflow_dags && python liga_sudoers_streaming.py
     ```
 
-  * **Carga histórica** (datas retroativas, sem criar clientes/produtos novos, ~1% de fraude) — o script `liga_sudoers_historico.py` **não está neste repositório**. Use o gerador canônico do repositório irmão, que faz o mesmo papel e ainda garante que os ids batam entre os dois projetos:
-
-    ```bash
-    # em jornada_dados_nosql/
-    make lake-oltp args=--limpar
-    ```
-
-    Detalhes em [jornada_dados_nosql › integração](https://github.com/sudoers-ai/jornada_dados_nosql/blob/main/integracao/README.md).
+  * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (15.271 pedidos) e o DW. Confira com `make conferir e=0`.
 
   [Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
 

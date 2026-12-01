@@ -31,7 +31,7 @@ Este repositório demonstra o fluxo tradicional **OLTP → CDC → ETL/ELT → D
 **Geradores de dados (Python):**
 
 * `airflow_dags/liga_sudoers_streaming.py` — cria streaming (data atual), **5%** de fraudes, com novos clientes/pedidos. Roda em laço contínuo.
-* **Carga histórica** (datas retroativas, **1%** de fraudes, sem novos clientes/produtos) — vem do gerador canônico do repositório [jornada_dados_nosql](https://github.com/sudoers-ai/jornada_dados_nosql), com `make lake-oltp args=--limpar`. O script `liga_sudoers_historico.py` não existe neste repositório.
+* **Carga histórica** (datas retroativas, cerca de **1%** de fraudes) — **já vem pronta**: na primeira subida, o `docker compose up` cria o transacional com 15.271 pedidos e o DW correspondente. Não é preciso rodar nada.
 
 [Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
 
@@ -361,7 +361,7 @@ Para não se perder na jornada, recomendamos fortemente que você acompanhe o se
 
 1. **Suba a stack** (`docker compose up --build`).
 2. **Valide o MinIO** (UI e buckets criados).
-3. **Popule a base inicial** com o gerador canônico do repositório [jornada_dados_nosql](https://github.com/sudoers-ai/jornada_dados_nosql): `make lake-oltp args=--limpar`. Ele carrega 500 pessoas, 200 produtos e 5.000 pedidos históricos com ~1% de fraude — e usa os mesmos ids dos bancos NoSQL de lá.
+3. **Confira a base histórica**, que já vem carregada: `make conferir e=0` mostra os pedidos do transacional e as linhas da `fato_pedidos` no DW.
 4. **Ative CDC (Debezium)** e confirme publicação no **Kafka**.
 5. **Execute o streaming** (`airflow_dags/liga_sudoers_streaming.py`) e valide novos eventos.
 6. **Rode DBT** para transformar e carregar o DW.
@@ -415,13 +415,13 @@ O repositório NoSQL é **origem** deste aqui. Ele usa o mesmo universo Liga Sud
 
 São três pontes:
 
-1. **Carga no Postgres OLTP** — popula as tabelas deste repositório com o universo canônico, e a partir daí o pipeline daqui (Debezium → Kafka → Spark → Delta → DW) roda como sempre.
+1. **Carga no Postgres OLTP** (opcional) — **troca** os dados do transacional daqui pelo universo canônico de lá, e a partir daí o pipeline daqui (Debezium → Kafka → Spark → Delta → DW) roda como sempre. Atenção: ela **apaga** os pedidos que já vêm carregados, e o DW **não** acompanha sozinho (os clientes dos dois deixam de ser os mesmos). Faça só depois de concluir a trilha.
 2. **Export batch para o MinIO** — grava os cinco bancos na zona `raw`, prontos para o Spark promover a `trusted`/`refined`.
 3. **CDC do MongoDB** — usa o **mesmo Debezium e o mesmo Kafka** desta stack, agora com o `MongoDbConnector`. Mesma ideia do CDC do Postgres que você já viu, origem diferente.
 
 E o caminho de volta: o Neo4j exporta um **score de risco por pessoa**, calculado a partir da rede de contas. É uma feature antifraude que nenhuma regra de linha produz — e que entra na camada `gold` para o treino do modelo.
 
-> **Nota:** o gerador de dados canônico (`gerador/liga_sudoers_gen.py`) vive naquele repositório e é determinístico. Ele também cobre o papel do `liga_sudoers_historico.py` citado neste README.
+> **Nota:** o gerador de dados canônico (`gerador/liga_sudoers_gen.py`) vive naquele repositório e é determinístico.
 
 ### Pré-requisito
 

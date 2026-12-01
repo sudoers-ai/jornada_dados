@@ -52,9 +52,9 @@ sendo conferidas por você, com os passos abaixo.
 
 ## 5) Dados históricos carregados
 
-* **Evidência A:** arquivos novos em `raw/` (UI MinIO ou `aws s3 ls s3://raw ...`).
-* **Evidência B:** tabelas/partições esperadas com crescimento após a carga histórica (`make lake-oltp args=--limpar`, no repo [jornada_dados_nosql](https://github.com/sudoers-ai/jornada_dados_nosql)).
-* **Dica:** anote data/hora do run e compare timestamps dos objetos gerados.
+* **Comando:** `make conferir e=0`
+* **Evidência:** ✅ no transacional (`15271 pedidos carregados`, antes de rodar o streaming) e no DW (linhas na `fato_pedidos`).
+* **Dica:** a carga acontece só na **primeira** subida, quando os volumes ainda não existem.
 
 ## 6) CDC funcionando
 
