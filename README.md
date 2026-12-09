@@ -79,6 +79,7 @@ Para ler com calma, no Medium, ou assistir na playlist
 - [Um pouco sobre processamento massivo paralelo](https://medium.com/@aquino.vale/um-pouco-sobre-processamento-massivo-paralelo-5111ea82dfce): MapReduce e Spark
 - [O Grão, o Dado e a Máquina](https://medium.com/@aquino.vale/cap%C3%ADtulo-3-o-gr%C3%A3o-o-dado-e-a-m%C3%A1quina-a-nova-cadeia-produtiva-digital-8bac3aab6705): armazenamento e processamento distribuído · [📺 vídeo](https://www.youtube.com/watch?v=G5k9r8bG_yQ&list=PLN6BLxkzCZuM)
 - [Transformando dados em informação](https://medium.com/@aquino.vale/transformando-dados-em-informa%C3%A7%C3%A3o-393c8cb8298d): transformações e campos calculados
+- [Dados e o momento atual](https://medium.com/@aquino.vale/dados-e-o-momento-atual-bd043bff50b0): o data lake e as suas camadas
 
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
 
