@@ -78,8 +78,11 @@ docker exec -it debezium curl -s http://localhost:8083/connector-plugins
 
 ```bash
 docker exec -it debezium /bin/bash
+```
 
+Já dentro do container do Debezium, cadastre o conector e confira o status:
 
+```bash
 cd /home
 
 curl -i -X POST -H "Accept:application/json" -H "Content-Type:application/json" --data @debezium-postgres.json http://debezium:8083/connectors/
@@ -159,6 +162,10 @@ Diferente de um banco tradicional (Schema on Write), o Spark trabalha com o conc
 1. Abra o terminal do Spark:
 ```bash
 docker exec -it spark bash
+```
+
+Dentro do container, abra o Spark SQL:
+```bash
 spark-sql
 ```
 
