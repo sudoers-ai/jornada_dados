@@ -36,6 +36,7 @@ for c in j1 j2 j3 p1 p2 p3 s1 s2 s3; do
     ( . "$S/$c.sh" )
     if saida=$(bash scripts/cenario.sh conferir "$c" 2>&1); then echo "  ✅ $c aprova a solução"
     else fal "$c: a solução não passou: $(echo "$saida" | ultima)"; fi
+    [ -f "$S/$c.limpar.sh" ] && ( . "$S/$c.limpar.sh" )   # o que a solucao deixou e impediria reabrir
   fi
 done
 bash scripts/cenario.sh abrir 0 >/dev/null
