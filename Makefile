@@ -11,7 +11,7 @@
 SHELL := /bin/bash
 DC    := docker compose
 
-.PHONY: ajuda verificar subir parar derruba limpar status conferir logs
+.PHONY: ajuda verificar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql testar-cenarios
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -22,6 +22,7 @@ ajuda:  ## mostra esta ajuda
 	@echo ""
 	@echo "  Etapas do make conferir: 0 ambiente, 1 quickstart, 2 delta_lake,"
 	@echo "  3 debezium, 4 dbt, 5 airflow"
+	@echo "  Chamados do dia a dia (depois da trilha): make cenarios"
 	@echo ""
 
 verificar:   ## confere Docker, portas e memoria ANTES de subir
@@ -47,10 +48,36 @@ limpar:      ## para tudo e APAGA os dados (recomeca do zero)
 status:      ## mostra os servicos e o que ja foi feito em cada etapa
 	@bash scripts/status.sh
 
-conferir:    ## confere o que ja foi feito numa etapa (make conferir e=2)
-	@test -n "$(e)" || (echo "uso: make conferir e=0   (a etapa: 0 ambiente, 1 quickstart, 2 delta_lake, 3 debezium, 4 dbt, 5 airflow)" && exit 1)
-	@bash scripts/conferir.sh $(e)
+conferir:    ## confere uma etapa (make conferir e=2) ou um chamado (make conferir c=j1)
+	@if [ -n "$(c)" ]; then bash scripts/cenario.sh conferir "$(c)"; \
+	 elif [ -n "$(e)" ]; then bash scripts/conferir.sh "$(e)"; \
+	 else echo "uso: make conferir e=0   (a etapa: 0 ambiente, 1 quickstart, 2 delta_lake, 3 debezium, 4 dbt, 5 airflow)"; \
+	      echo "     make conferir c=j1  (um chamado do dia a dia: make cenarios lista todos)"; exit 1; fi
 
 logs:        ## mostra o log de um servico (make logs s=debezium)
 	@test -n "$(s)" || (echo "uso: make logs s=debezium   (postgres_oltp, postgres_olap, minio, spark, zookeeper, kafka, debezium, airflow)" && exit 1)
 	@docker logs --tail 80 $(s)
+
+# ---------------------------------------------------------- chamados do dia a dia
+cenario:     ## abre um chamado do dia a dia (make cenario c=j1); c=0 desfaz os abertos
+	@test -n "$(c)" || (echo "uso: make cenario c=j1   (c=0 desfaz os abertos; a lista: make cenarios)" && exit 1)
+	@bash scripts/cenario.sh abrir "$(c)"
+
+dica:        ## a proxima dica de um chamado (make dica c=j1)
+	@test -n "$(c)" || (echo "uso: make dica c=j1" && exit 1)
+	@bash scripts/cenario.sh dica "$(c)"
+
+cenarios:    ## os chamados do dia a dia: abertos, resolvidos e as dicas vistas
+	@bash scripts/cenario.sh listar
+
+sql:         ## roda um arquivo .sql no DW, o postgres_olap (make sql f=chamados/j3.sql)
+	@test -n "$(f)" || (echo "uso: make sql f=caminho/do/arquivo.sql" && exit 1)
+	@docker exec -i -e PGOPTIONS=--client-min-messages=warning postgres_olap psql -X -v ON_ERROR_STOP=1 -U sudoers -d liga_sudoers_dw < $(f)
+
+spark-sql:   ## roda um arquivo .sql no spark-sql (make spark-sql f=chamados/j2.sql)
+	@test -n "$(f)" || (echo "uso: make spark-sql f=caminho/do/arquivo.sql" && exit 1)
+	@docker exec -i spark bash -c 'cat > /tmp/arquivo.sql && spark-sql -S -f /tmp/arquivo.sql 2>/tmp/spark-sql.log || { tail -5 /tmp/spark-sql.log; exit 1; }' < $(f) \
+	  && echo "spark-sql: $(f) rodou sem erro"
+
+testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA testa tambem as solucoes
+	@bash scripts/testar_cenarios.sh $(s)

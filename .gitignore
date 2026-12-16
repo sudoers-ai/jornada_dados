@@ -1,0 +1,7 @@
+# chamados do dia a dia: o estado e os arquivos do aluno
+.cenarios/
+chamados/
+
+# Python
+__pycache__/
+*.pyc
