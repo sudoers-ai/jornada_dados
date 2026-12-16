@@ -58,3 +58,10 @@
 * [ ] DAGs aparecem na UI
 * [ ] Execução orquestrada sem falhas
 * [ ] `make conferir e=5` sem ❌
+
+### 10) Chamados do dia a dia
+
+* [ ] `make cenarios` lista os chamados do Júnior
+* [ ] `make cenario c=j1` (depois da etapa 3) e `make conferir c=j1`: **Chamado j1 resolvido**
+* [ ] `make conferir c=j2`: resolvido
+* [ ] `make conferir c=j3`: resolvido

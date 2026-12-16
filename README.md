@@ -291,6 +291,31 @@ lembrete (⚠️), e os conectores como ❌ até serem recadastrados.
 5. Ao fim da sessão, `make parar` (e não `docker compose down`: veja a tabela
    acima).
 
+## 🚨 Chamados do dia a dia
+
+Depois da trilha, vem o trabalho de verdade: alguém da empresa abre um chamado, e o
+problema aparece **no seu ambiente**. São 9 chamados em três níveis: 🟢 Júnior
+(`j1` a `j3`), 🟡 Pleno (`p1` a `p3`) e 🔴 Sênior (`s1` a `s3`). Por enquanto,
+estão prontos os do Júnior.
+
+| Comando | O que faz |
+|---|---|
+| `make cenarios` | lista os chamados: abertos, resolvidos e as dicas vistas |
+| `make cenario c=j1` | abre o chamado `j1`: cria o problema e mostra o pedido |
+| `make dica c=j1` | a próxima dica (são 3: onde olhar, o que está errado, como resolver) |
+| `make conferir c=j1` | resolveu? sem estragar o resto? |
+| `make cenario c=0` | desfaz os chamados abertos (os seus arquivos ficam) |
+
+Os três do Júnior passam pelo Debezium (`j1`, depois da etapa 3), pelo Spark e pelo
+MinIO (`j2`) e pelo DW (`j3`). Quando o chamado traz uma consulta, ela fica em
+`chamados/j2.sql` ou `chamados/j3.sql`: você corrige o arquivo e roda com
+`make spark-sql f=chamados/j2.sql` ou `make sql f=chamados/j3.sql`.
+
+> Quem é da Liga Sudoers (Os escolhidos) abre os chamados pela **Jornada**, na tela
+> **Meu trabalho**. Lá o chamado tem relógio, cada dica mostra o preço antes de abrir e
+> cada chamado resolvido vale 🪙 moedas da Liga.
+
+Para quem mantém o repositório: [como os chamados são feitos](./cenarios/README.md).
 
 ## 🖥️ Modo Terminal — MinIO (S3 compatível)
 
