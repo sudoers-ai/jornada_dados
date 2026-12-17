@@ -141,6 +141,7 @@ Para garantir que você não se perca durante o desafio, preparamos materiais de
 * [👩‍💻 Perfis e Responsabilidades](./docs/perfis.md) — Entenda o papel do Engenheiro, Arquiteto, Cientista de Dados, etc.
 * [🧪 Desafios por Nível](./desafios/desafios.md) — Tarefas práticas divididas para níveis Júnior, Pleno e Sênior.
 * [🗄️ Parte 2 — o lado NoSQL](https://github.com/sudoers-ai/jornada_dados_nosql) — Cinco bancos não relacionais que servem de **origem** para esta arquitetura.
+* [📐 Parte 3 — Modelagem de Dados](https://github.com/sudoers-ai/jornada_dados_modelagem) — O transacional e o dimensional da Liga Sudoers, evoluídos até responder a três demandas da diretoria.
 * [🤖 Próximo passo — Machine Learning](https://github.com/sudoers-ai/jornada_dados_ml) — O modelo de fraude, do primeiro baseline à API e ao monitoramento.
 
 > **Dica**: ao longo do desafio, use o Checklist e tente enxergar suas tarefas sob cada um dos perfis profissionais. Isso acelera sua visão de arquitetura.
@@ -478,6 +479,18 @@ E o caminho de volta: o Neo4j exporta um **score de risco por pessoa**, calculad
 ### Pré-requisito
 
 Conclua pelo menos o **desafio Júnior** deste repositório antes de ir para lá. A trilha NoSQL assume que você já viu o pipeline relacional funcionando ponta a ponta.
+
+---
+
+## 📐 Parte 3 — Modelagem de Dados
+
+Este repositório te ensina a mover o dado, e o NoSQL a decidir onde ele mora. A Parte 3 te ensina a dar **forma** a ele.
+
+👉 **[sudoers-ai/jornada_dados_modelagem](https://github.com/sudoers-ai/jornada_dados_modelagem)**
+
+Lá você recebe a Liga Sudoers funcionando, com o banco transacional, o Data Warehouse e os dashboards, e três demandas da diretoria que a modelagem de hoje não responde: **antifraude**, **logística** e **operações**. Você evolui os dois modelos (3ª forma normal no OLTP, star schema no DW), escreve o ETL em SQL puro e monta os dashboards que respondem às demandas.
+
+Ele é **autocontido**: sobe com Docker e `make`, nas próprias portas, e não depende desta stack.
 
 ---
 
