@@ -39,7 +39,8 @@ precisa() {
 # O catalogo mora no disco do container, e nao num volume: ele sobrevive a
 # parar e ligar (make parar / make subir), mas e apagado quando o container
 # e recriado (docker compose down). Os DADOS continuam no MinIO. Por isso um
-# catalogo vazio vira lembrete, e nao erro.
+# catalogo vazio vira pendencia (falta recriar as tabelas), e nao erro de setup:
+# os dados estao la, so o catalogo deste container precisa ser refeito.
 CATALOGO=""          # "#bancos default raw @raw dim_pessoas dim_produtos @trusted ..."
 CATALOGO_ESTADO=""   # ok | vazio | ocupado | erro
 VAZIO_EXPLICADO=""
@@ -65,11 +66,11 @@ tabelas() {
     vazio)
       if [ -z "$VAZIO_EXPLICADO" ]; then
         VAZIO_EXPLICADO=1
-        lembrete "catálogo do Spark vazio: não há as tabelas de '$schema' ($3)"
+        falhou "catálogo do Spark vazio: não há as tabelas de '$schema' ($3)"
         echo -e "       ${C}Ainda não fez esse passo? Faça. Já tinha feito? O catálogo é apagado quando o container${F}"
         echo -e "       ${C}spark é recriado (docker compose down). Os dados continuam no MinIO: recrie as tabelas.${F}"
       else
-        lembrete "catálogo do Spark vazio: não há as tabelas de '$schema' ($3)"
+        falhou "catálogo do Spark vazio: não há as tabelas de '$schema' ($3)"
       fi
       return ;;
   esac
