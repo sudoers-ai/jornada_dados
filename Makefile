@@ -105,8 +105,9 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 
 
 # -------------------------------------------------------- provas (publico/privado)
-testar-docs: ## (manutencao) sentinela da familia de imagens
+testar-docs: ## (manutencao) sentinela da familia de imagens e das secoes de video
 	@python3 checar_familia.py
+	@$(MAKE) --no-print-directory conferir-videos
 
 testar-sem-solucao: subir ## (prova publica) etapas reprovam sem nada feito + trilha de referencia + chamados sem solucao + docs
 	@echo "  aguardando os servicos ficarem prontos..."

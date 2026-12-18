@@ -28,7 +28,13 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
 
   * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (15.271 pedidos) e o DW. Confira com `make conferir e=0`.
 
-  [Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Streaming de Dados](https://www.youtube.com/shorts/4Sd3pMO16Ak) — corte rápido
+- [Aula 13 - Streaming](https://www.youtube.com/watch?v=gnHJrsGMIQc)
+- [Data Modeling 01 - Introdução ao ambiente](https://www.youtube.com/watch?v=Kc-mmy8eMcA)
+<!-- videos:fim -->
 
 
 ## Perfil e responsabilidades

@@ -18,3 +18,11 @@
 4. Confira: `make conferir c=j1`
 
 Não apague o conector, o tópico nem a cliente nova: o problema está no conector.
+
+<!-- videos:inicio -->
+## 💡 Dica de apoio (grátis)
+
+Esta dica é grátis: o material explica o conceito por trás do chamado, não a resposta.
+
+- [Streaming de Dados](https://www.youtube.com/shorts/4Sd3pMO16Ak) — corte rápido
+<!-- videos:fim -->

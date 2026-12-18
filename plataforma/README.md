@@ -11,6 +11,13 @@ Esta é uma **entrega avaliada pelo professor**. O `make conferir e=7` **não d�
 nota**: ele só confere que você entregou o documento e que ele tem todas as
 partes pedidas. **Quem avalia o conteúdo é o professor.**
 
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Data Mesh não é só uma moda](https://www.youtube.com/shorts/NBCD5AgqPBs) — corte rápido
+- [Aula 17 -  Data Lake vs  DW vs Lake House](https://www.youtube.com/watch?v=fypYvwFgwNQ)
+<!-- videos:fim -->
+
 ## O que entregar
 
 Um documento, em `plataforma/desenho.md`, com o desenho da plataforma da Liga

@@ -28,7 +28,13 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
 
   * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (15.271 pedidos) e o DW. Confira com `make conferir e=0`.
 
-  [Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 20 - Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8)
+- [Aula 16 - Airflow](https://www.youtube.com/watch?v=PjfHY-EWuZs)
+- [Data Modeling 01 - Introdução ao ambiente](https://www.youtube.com/watch?v=Kc-mmy8eMcA)
+<!-- videos:fim -->
 
 
 ## Estrutura da Fraude (simulada)
