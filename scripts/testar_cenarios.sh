@@ -6,8 +6,12 @@
 #   make testar-cenarios s=PASTA    e tambem roda PASTA/<c>.sh (a solucao) e confere que passa
 #
 # As solucoes NAO ficam neste repositorio, que e publico. O estado do aluno
-# (.cenarios/ e chamados/) e guardado antes e devolvido no fim. O j1 pede a
-# etapa 3 feita (o conector postgres-connector-pessoas rodando).
+# (.cenarios/, chamados/ e dbt_project/models/*/chamados/) e guardado antes e
+# devolvido no fim. O j1 pede a
+# etapa 3 feita (o conector postgres-connector-pessoas rodando); p1 a p3 pedem
+# a etapa 4 (o dbt instalado e as camadas bronze, silver e gold no catalogo).
+# Os chamados do Pleno rodam a carga do dbt na conferencia: o teste leva uns 9
+# minutos (uns 16 com as solucoes).
 # ==========================================================================
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -15,6 +19,9 @@ S="${1:-}"
 [ -z "$S" ] || S=$(cd "$S" && pwd)
 guarda=$(mktemp -d)
 for x in .cenarios chamados; do [ -e "$x" ] && cp -a "$x" "$guarda/"; done
+for d in dbt_project/models/*/chamados; do   # os modelos dos chamados do Pleno
+  [ -d "$d" ] && mkdir -p "$guarda/$(dirname "$d")" && cp -a "$d" "$guarda/$(dirname "$d")/"
+done
 falhas=0
 fal() { echo "  ❌ $*"; falhas=$((falhas + 1)); }
 ultima() { sed 's/\x1b\[[0-9;]*m//g' | grep -v '^make' | grep -v '^\s*$' | tail -1; }

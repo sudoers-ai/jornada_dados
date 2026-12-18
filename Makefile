@@ -11,7 +11,7 @@
 SHELL := /bin/bash
 DC    := docker compose
 
-.PHONY: ajuda verificar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql testar-cenarios
+.PHONY: ajuda verificar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql dbt testar-cenarios
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -78,6 +78,9 @@ spark-sql:   ## roda um arquivo .sql no spark-sql (make spark-sql f=chamados/j2.
 	@test -n "$(f)" || (echo "uso: make spark-sql f=caminho/do/arquivo.sql" && exit 1)
 	@docker exec -i spark bash -c 'cat > /tmp/arquivo.sql && spark-sql -S -f /tmp/arquivo.sql 2>/tmp/spark-sql.log || { tail -5 /tmp/spark-sql.log; exit 1; }' < $(f) \
 	  && echo "spark-sql: $(f) rodou sem erro"
+
+dbt:         ## roda o dbt como a DAG dbt_run_dag: bronze, silver e gold (make dbt m=gold, so uma camada)
+	@bash scripts/dbt.sh $(m)
 
 testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA testa tambem as solucoes
 	@bash scripts/testar_cenarios.sh $(s)

@@ -297,7 +297,7 @@ lembrete (⚠️), e os conectores como ❌ até serem recadastrados.
 Depois da trilha, vem o trabalho de verdade: alguém da empresa abre um chamado, e o
 problema aparece **no seu ambiente**. São 9 chamados em três níveis: 🟢 Júnior
 (`j1` a `j3`), 🟡 Pleno (`p1` a `p3`) e 🔴 Sênior (`s1` a `s3`). Por enquanto,
-estão prontos os do Júnior.
+estão prontos os do Júnior e os do Pleno.
 
 | Comando | O que faz |
 |---|---|
@@ -306,11 +306,18 @@ estão prontos os do Júnior.
 | `make dica c=j1` | a próxima dica (são 3: onde olhar, o que está errado, como resolver) |
 | `make conferir c=j1` | resolveu? sem estragar o resto? |
 | `make cenario c=0` | desfaz os chamados abertos (os seus arquivos ficam) |
+| `make dbt` | roda a carga do dbt como a DAG `dbt_run_dag` (bronze, silver e gold); `make dbt m=gold`, só uma camada |
 
 Os três do Júnior passam pelo Debezium (`j1`, depois da etapa 3), pelo Spark e pelo
 MinIO (`j2`) e pelo DW (`j3`). Quando o chamado traz uma consulta, ela fica em
 `chamados/j2.sql` ou `chamados/j3.sql`: você corrige o arquivo e roda com
 `make spark-sql f=chamados/j2.sql` ou `make sql f=chamados/j3.sql`.
+
+Os três do Pleno vêm depois da etapa 4 e passam pelo dbt e pela carga da DAG
+`dbt_run_dag`. Quando o chamado traz um modelo novo, ele fica em
+`dbt_project/models/<camada>/chamados/`, e o `make dbt` roda a carga do mesmo jeito
+que a DAG: não é preciso o Airflow. A conferência roda a carga, por isso demora de 1 a 3
+minutos.
 
 > Quem é da Liga Sudoers (Os escolhidos) abre os chamados pela **Jornada**, na tela
 > **Meu trabalho**. Lá o chamado tem relógio, cada dica mostra o preço antes de abrir e

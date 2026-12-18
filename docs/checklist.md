@@ -65,3 +65,7 @@
 * [ ] `make cenario c=j1` (depois da etapa 3) e `make conferir c=j1`: **Chamado j1 resolvido**
 * [ ] `make conferir c=j2`: resolvido
 * [ ] `make conferir c=j3`: resolvido
+* [ ] `make cenarios` lista os chamados do Pleno
+* [ ] `make cenario c=p1` (depois da etapa 4) e `make conferir c=p1`: **Chamado p1 resolvido**
+* [ ] `make conferir c=p2`: resolvido
+* [ ] `make conferir c=p3`: resolvido
