@@ -21,6 +21,9 @@ LIGA_VOLUME_BANCO  := postgres_oltp_data_pg16
 LIGA_DB_USER       := sudoers
 LIGA_DB_NAME       := liga_sudoers
 LIGA_CMD_MOMENTO   := $(DC) exec -T postgres-oltp psql -tAqX -U sudoers -d liga_sudoers -c "SELECT nome FROM liga.momento LIMIT 1"
+# Acompanha o LIGA_CMD_MOMENTO: sai 0 se o banco responde (mesmo sem a tabela liga.momento),
+# para o conferir-momento dizer "Sua base e de antes do momento" em vez de "banco fora do ar".
+LIGA_CMD_BANCO_RESPONDE := $(DC) exec -T postgres-oltp psql -tAqX -U sudoers -d liga_sudoers -c "SELECT 1" >/dev/null 2>&1
 LIGA_CMD_CONFERIR  := bash scripts/conferir_momento.sh
 include liga.mk
 
@@ -29,7 +32,7 @@ export UID := $(shell id -u)
 export GID := $(shell id -g)
 
 .PHONY: ajuda verificar instalar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql dbt \
-        testar-cenarios testar-docs testar-sem-solucao testar-com-solucao
+        testar-cenarios testar-docs testar-sem-solucao testar-com-solucao guarda-prova solucoes-existem
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -105,19 +108,30 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 
 
 # -------------------------------------------------------- provas (publico/privado)
+# Guarda: as provas abaixo mexem no que e do aluno (chamados/, .cenarios/, tabelas
+# dos bancos). So rodam com CI=true (o GitHub ja define) ou SIM=1; sem isso o
+# scripts/guarda_prova.sh explica e sai com erro sem apagar nada.
+guarda-prova:
+	@SIM='$(SIM)' bash scripts/guarda_prova.sh
+
+# A pasta das solucoes tem de existir: antes, uma pasta errada saia 0 sem testar nada.
+solucoes-existem:
+	@test -n "$(SOLUCOES)" || { echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>"; exit 1; }
+	@test -d "$(SOLUCOES)" || { echo "  A pasta de soluções não existe: $(SOLUCOES)"; echo "  Use: make testar-com-solucao SOLUCOES=<pasta das solucoes>"; exit 1; }
+
 testar-docs: ## (manutencao) sentinela da familia de imagens e das secoes de video
 	@python3 checar_familia.py
+	@bash scripts/testar_guardas.sh
 	@$(MAKE) --no-print-directory conferir-videos
 
-testar-sem-solucao: subir ## (prova publica) etapas reprovam sem nada feito + trilha de referencia + chamados sem solucao + docs
+testar-sem-solucao: guarda-prova subir ## (prova publica) etapas reprovam sem nada feito + trilha de referencia + chamados sem solucao + docs
 	@echo "  aguardando os servicos ficarem prontos..."
 	@bash scripts/testar_etapas_reprova.sh
 	@bash scripts/trilha_referencia.sh
 	@bash scripts/testar_cenarios.sh
 	@$(MAKE) --no-print-directory testar-docs
 
-testar-com-solucao: subir ## (prova privada) trilha de referencia + solucoes aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
-	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>" && exit 1)
+testar-com-solucao: guarda-prova solucoes-existem subir ## (prova privada) trilha de referencia + solucoes aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
 	@bash scripts/trilha_referencia.sh
 	@bash scripts/testar_cenarios.sh "$(SOLUCOES)"
 
