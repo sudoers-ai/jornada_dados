@@ -58,8 +58,8 @@ Os três pedem a etapa 4 (o dbt e as camadas bronze, silver e gold).
 | `p3` | dbt, bronze | o modelo novo `bronze.avaliacoes` herda `materialized: table`; a conferência edita 15 avaliações, cadastra 40 e lê o `DESCRIBE HISTORY` |
 
 Como o Airflow é opcional na trilha (etapa 5), a conferência do `p1` roda os comandos das três
-tarefas da DAG, sem o Airflow. O Delta da trilha (3.2) não aceita subconsulta no `DELETE`; no
-`p2`, o caminho é o `MERGE ... WHEN NOT MATCHED BY SOURCE`.
+tarefas da DAG, sem o Airflow. O Delta da trilha (3.2) não aceita subconsulta no `DELETE`: no
+`p2`, veja a dica 3.
 
 ## Testar
 
