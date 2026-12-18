@@ -306,8 +306,8 @@ lembrete (⚠️), e os conectores como ❌ até serem recadastrados.
 
 Depois da trilha, vem o trabalho de verdade: alguém da empresa abre um chamado, e o
 problema aparece **no seu ambiente**. São 9 chamados em três níveis: 🟢 Júnior
-(`j1` a `j3`), 🟡 Pleno (`p1` a `p3`) e 🔴 Sênior (`s1` a `s3`). Por enquanto,
-estão prontos os do Júnior e os do Pleno.
+(`j1` a `j3`), 🟡 Pleno (`p1` a `p3`) e 🔴 Sênior (`s1` a `s3`). Os três
+níveis estão prontos.
 
 | Comando | O que faz |
 |---|---|
@@ -328,6 +328,12 @@ Os três do Pleno vêm depois da etapa 4 e passam pelo dbt e pela carga da DAG
 `dbt_project/models/<camada>/chamados/`, e o `make dbt` roda a carga do mesmo jeito
 que a DAG: não é preciso o Airflow. A conferência roda a carga, por isso demora de 1 a 3
 minutos.
+
+Os três do Sênior pedem mais autonomia e uma decisão de projeto: o CDC repetido e fora de
+ordem no lake (`s1`, Spark e MinIO), refazer só alguns dias de uma tabela Delta (`s2`) e
+conferir os lotes antes que cheguem ao painel da diretoria (`s3`, DW). Você trabalha em
+`chamados/s1.sql`, `chamados/s2.sql` e `chamados/s3.sql`, e a conferência põe o seu trabalho à
+prova: grava eventos novos, muda a origem ou manda lotes de teste, e roda o que você fez de novo.
 
 > Quem é da Liga Sudoers (Os escolhidos) abre os chamados pela **Jornada**, na tela
 > **Meu trabalho**. Lá o chamado tem relógio, cada dica mostra o preço antes de abrir e

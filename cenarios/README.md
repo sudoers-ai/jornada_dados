@@ -61,6 +61,30 @@ Como o Airflow é opcional na trilha (etapa 5), a conferência do `p1` roda os c
 tarefas da DAG, sem o Airflow. O Delta da trilha (3.2) não aceita subconsulta no `DELETE`: no
 `p2`, veja a dica 3.
 
+## Os três do Sênior
+
+| | Onde | O defeito |
+|---|---|---|
+| `s1` | Spark e MinIO | os eventos de CDC do CRM (`raw/topics/crm.public.contatos`) vêm repetidos e fora de ordem: um arquivo regravado pelo conector, outro copiado à mão para a pasta de outro dia, servidores que gravam o `atualizado_em` em fusos diferentes e exclusões. A view junta tudo com `DISTINCT` |
+| `s2` | Spark e Delta (lê o DW na abertura) | três dias seguidos da `vendas_dia` em dobro (sorteados ao abrir); a carga da noite (`INSERT OVERWRITE`) regrava a tabela inteira |
+| `s3` | DW (`postgres_olap`) | a `publicar_lote` não confere nada: o lote do dia 26 em centavos foi publicado, e o do dia 24 reenviado está esperando |
+
+A conferência do Sênior não confia no estado: ela põe o trabalho à prova.
+
+* `s1`: grava eventos novos na pasta de hoje (um cliente troca de telefone duas vezes, com o
+  arquivo e o `atualizado_em` enganando; um entra; outro sai), roda o `chamados/s1.sql` de novo
+  e compara com o certo, calculado direto dos arquivos pelo `source.lsn`. Confere também que os
+  arquivos do raw não mudaram.
+* `s2`: lança um item novo na origem, num dos três dias, roda o `chamados/s2.sql` de novo e
+  compara cada dia com a origem. Os arquivos de cada partição fora do período (`input_file_name()`)
+  precisam ser os mesmos da abertura: refazer tudo não passa, e o `RESTORE` desfaz o engano.
+* `s3`: confere o lote do dia 26, os dois que esperavam e os lotes bons, e manda 9 lotes de
+  teste (`teste.sql`: 2 bons e 7 ruins, um por regra do contrato) para a função do aluno. No fim,
+  apaga os lotes de teste.
+
+Os três pedem só a etapa 0 (os buckets `raw`, `trusted` e `refined`) e somam cerca de 3 minutos
+ao `make testar-cenarios`.
+
 ## Testar
 
 ```bash
