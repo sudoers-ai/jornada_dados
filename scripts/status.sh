@@ -88,8 +88,8 @@ elif ! todos "$a_usuario" "$a_ativa" "$a_executada";     then proxima=5
 fi
 
 if [ -z "$proxima" ]; then
-  echo -e "  ${V}🏁 Trilha guiada concluída.${F} Agora são os desafios: desafios/desafios.md"
-  proxima=5
+  echo -e "  ${V}🏁 Trilha guiada concluída.${F} Faltam a etapa 6 (formatos/README.md, conta para a nota) e a 7 (plataforma/README.md)"
+  proxima=6
 elif [ "$proxima" = 3 ] && [ "$cdc_no_ar" = f ]; then
   echo -e "  ${N}➡️  As etapas 0 a 2 estão feitas.${F} Para ver a etapa 3, o kafka e o debezium precisam estar no ar:"
   echo -e "     rode make subir, espere cerca de 1 minuto e rode make status de novo."
@@ -97,5 +97,5 @@ else
   echo -e "  ${N}➡️  Continue na etapa $proxima - ${TITULO[$proxima]}:${F} ${ROTEIRO[$proxima]}"
 fi
 echo -e "  ${C}Este resumo é rápido: ele não lê o catálogo do Spark. O detalhe de uma etapa, item por item:${F}"
-echo -e "  ${C}make conferir e=$proxima   (de 0 a 5)${F}"
+echo -e "  ${C}make conferir e=$proxima   (de 0 a 7)${F}"
 echo

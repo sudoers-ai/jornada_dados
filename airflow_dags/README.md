@@ -123,7 +123,7 @@ Conferindo a etapa 5 - Orquestração com Airflow (airflow_dags/README.md)
 
 Saiu algum ❌? O texto entre parênteses diz qual trecho deste roteiro resolve.
 
-# Fim da Jornada Engenheiro de Dados
-Esse é apenas o início da jornada do engenheiro de dados, porém já é possível entender todos os pontos para a implantação, construção e gerenciamento de um ambiente de Big Data de ponta a ponta.
+# Fim da trilha guiada
+Com a etapa 5 você fecha a trilha guiada: já dá para entender a implantação, a construção e o gerenciamento de um ambiente de Big Data de ponta a ponta. Faltam duas etapas que entram na avaliação: a **6 (formatos de arquivo)**, que conta para a nota, e a **7 (desenho da plataforma)**, que o professor avalia.
 
-# 👉 Continue nos [desafios/desafios.md](../desafios/desafios.md)
+# 👉 Continue na etapa 6: [formatos/README.md](../formatos/README.md)

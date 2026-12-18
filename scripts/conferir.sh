@@ -10,6 +10,8 @@
 #   scripts/conferir.sh 3   CDC e streaming   (debezium/README.md)
 #   scripts/conferir.sh 4   dbt               (dbt_project/README.md)
 #   scripts/conferir.sh 5   Airflow           (airflow_dags/README.md)
+#   scripts/conferir.sh 6   formatos de arquivo (formatos/README.md)
+#   scripts/conferir.sh 7   desenho da plataforma (plataforma/README.md)
 # ==========================================================================
 set -uo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh
@@ -289,8 +291,55 @@ case "$e" in
   esac
   ;;
 
+# --------------------------------------------------------------------------
+6)
+  titulo "Formatos de arquivo: CSV, JSON e Parquet (formatos/README.md)"
+  precisa minio
+  BASE=refined/formatos
+
+  # Esta etapa conta para a nota: ela só passa com os três arquivos que VOCÊ gravou.
+  # Para cada formato, a pasta tem de existir e conter um arquivo com a extensão certa
+  # (o Spark grava arquivos de parte, como part-00000-....csv).
+  checa_formato() {  # checa_formato <subpasta> <ext> <nome> <onde no roteiro>
+    local lista
+    lista=$(mc_ ls "c/$BASE/$1/")
+    if [ -z "$lista" ]; then
+      falhou "formato $3: nada em s3a://$BASE/$1/ ($4)"
+    elif echo "$lista" | grep -qiE "\\.$2( |\$)"; then
+      passou "formato $3: arquivo .$2 em s3a://$BASE/$1/"
+    else
+      falhou "formato $3: há objetos em s3a://$BASE/$1/, mas nenhum .$2 ($4)"
+    fi
+  }
+  checa_formato csv     csv     "CSV"     "Gravando nos três formatos: INSERT OVERWRITE DIRECTORY ... USING csv"
+  checa_formato json    json    "JSON"    "Gravando nos três formatos: INSERT OVERWRITE DIRECTORY ... USING json"
+  checa_formato parquet parquet "Parquet" "Gravando nos três formatos: INSERT OVERWRITE DIRECTORY ... USING parquet"
+  ;;
+
+# --------------------------------------------------------------------------
+7)
+  titulo "Desenho final da plataforma (plataforma/README.md)"
+  # Esta etapa NÃO olha o ambiente: ela confere o DOCUMENTO que você entrega.
+  # A nota é do professor; aqui só vemos se o arquivo existe e tem as partes pedidas.
+  DOC=plataforma/desenho.md
+  if [ ! -f "$DOC" ]; then
+    falhou "falta o arquivo $DOC (copie plataforma/desenho.modelo.md para plataforma/desenho.md e preencha)"
+  else
+    passou "documento entregue: $DOC"
+    for s in "Visão geral" "Arquitetura e camadas" "Ingestão e CDC" "Transformação" "Orquestração" "Decisões e trade-offs"; do
+      if grep -qiF "$s" "$DOC"; then passou "seção presente: $s"
+      else falhou "falta a seção \"$s\" no $DOC (as partes pedidas estão em plataforma/README.md)"; fi
+    done
+    if grep -qF "(preencha" "$DOC"; then
+      falhou "o $DOC ainda tem marcadores \"(preencha ...)\": troque cada um pelo seu texto"
+    else
+      passou "sem marcadores (preencha ...) pendentes"
+    fi
+  fi
+  ;;
+
 *)
-  echo "uso: make conferir e=0   (a etapa: 0 ambiente, 1 quickstart, 2 delta_lake, 3 debezium, 4 dbt, 5 airflow)"; exit 1 ;;
+  echo "uso: make conferir e=0   (a etapa: 0 ambiente, 1 quickstart, 2 delta_lake, 3 debezium, 4 dbt, 5 airflow, 6 formatos, 7 plataforma)"; exit 1 ;;
 esac
 
 echo

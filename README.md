@@ -118,9 +118,11 @@ O dbt lê o transacional e **povoa o Delta Lake**, base para analytics. Quem tre
 │   └── spark-defaults.conf
 ├── desafios
 ├── docker-compose.yml
-├── docs                      # checklist, FAQ, instalação no Windows e no Linux
+├── docs                      # checklist, FAQ, roteiro em 4 aulas, instalação
+├── formatos                  # etapa 6: CSV, JSON e Parquet (conta para a nota)
 ├── kafka
 ├── Makefile                  # atalhos: make status, make conferir e=N
+├── plataforma                # etapa 7: o desenho da plataforma (avaliado pelo professor)
 ├── postgresql-init           # dados iniciais do transacional e do DW
 ├── quickstart
 │   ├── dim_pessoas.csv
@@ -136,6 +138,7 @@ O dbt lê o transacional e **povoa o Delta Lake**, base para analytics. Quem tre
 Para garantir que você não se perca durante o desafio, preparamos materiais de apoio detalhados:
 
 * [✅ Checklist Imprimível (Aluno)](./docs/checklist.md) — Passo a passo para você acompanhar seu progresso.
+* [🧭 Roteiro em 4 aulas (para quem começa)](./docs/roteiro_4_aulas.md) — Como as aulas percorrem a trilha, do zero ao fim.
 * [🔎 Guia de Validação por Evidências](./docs/validacao_evidencia.md) — Dicas de como testar e comprovar que cada ferramenta subiu corretamente.
 * [❓ FAQ de Aula (Erros Comuns) ](./docs/faq.md) — Respostas e soluções rápidas para portas ocupadas, permissões, etc.
 * [👩‍💻 Perfis e Responsabilidades](./docs/perfis.md) — Entenda o papel do Engenheiro, Arquiteto, Cientista de Dados, etc.
@@ -225,6 +228,13 @@ make conferir e=2    # o detalhe de uma etapa, item por item
 | `e=3` | [debezium](./debezium/README.md) | publicação, conectores `RUNNING`, tópico no Kafka, eventos no data lake |
 | `e=4` | [dbt_project](./dbt_project/README.md) | camadas bronze, silver e gold materializadas em Delta |
 | `e=5` | [airflow_dags](./airflow_dags/README.md) | usuário, scheduler, DAG ativa e executada com sucesso |
+| `e=6` | [formatos](./formatos/README.md) | os mesmos dados gravados em CSV, JSON e Parquet no lake |
+| `e=7` | [plataforma](./plataforma/README.md) | o documento do desenho da plataforma, com as partes pedidas |
+
+> As etapas 6 e 7 vêm **depois** da trilha guiada (0 a 5). A etapa 6 (formatos)
+> **conta para a nota**: o `make conferir e=6` só passa com os três arquivos que
+> você gravou. A etapa 7 (desenho da plataforma) é **avaliada pelo professor**: o
+> `make conferir e=7` só confere que o documento existe e tem as partes pedidas.
 
 O `make status` é o comando do **começo** de cada sessão de estudo. Depois
 do resumo das etapas, ele termina com uma linha ➡️ que diz qual é a próxima
@@ -428,6 +438,8 @@ Para não se perder na jornada, recomendamos fortemente que você acompanhe o se
 6. **Execute o streaming** (`airflow_dags/liga_sudoers_streaming.py`) e valide novos eventos.
 7. **Rode o dbt** para montar as camadas **bronze/silver/gold** em Delta.
 8. **(Opcional)** Orquestre o dbt no **Airflow**.
+9. **Grave os mesmos dados em CSV, JSON e Parquet** e compare tamanho e leitura ([formatos](./formatos/README.md)). **Conta para a nota** (`make conferir e=6`).
+10. **Desenhe a plataforma** e entregue o documento ([plataforma](./plataforma/README.md)). **Avaliada pelo professor** (`make conferir e=7` confere o formato).
 
 > **Pro tip:** ao final de cada etapa, anote 3 sinais de “OK” (ex.: tabela com linhas, arquivo no MinIO, mensagem no Kafka). Isso evita “perder-se” no meio do lab.
 

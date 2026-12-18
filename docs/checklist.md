@@ -69,3 +69,16 @@
 * [ ] `make cenario c=p1` (depois da etapa 4) e `make conferir c=p1`: **Chamado p1 resolvido**
 * [ ] `make conferir c=p2`: resolvido
 * [ ] `make conferir c=p3`: resolvido
+
+### 11) Formatos de arquivo — etapa 6 (conta para a nota)
+
+* [ ] Gravei os mesmos dados em **CSV**, **JSON** e **Parquet** no lake (`s3a://refined/formatos/...`)
+* [ ] Comparei o **tamanho** (`mc du`): o Parquet é o menor, o JSON o maior
+* [ ] Comparei a **leitura** no Spark (as três contagens são iguais)
+* [ ] `make conferir e=6` sem ❌
+
+### 12) Desenho da plataforma — etapa 7 (o professor avalia)
+
+* [ ] Copiei o modelo: `cp plataforma/desenho.modelo.md plataforma/desenho.md`
+* [ ] Preenchi as 6 seções e troquei todos os `(preencha ...)` pelo meu texto
+* [ ] `make conferir e=7` sem ❌ (o arquivo existe e tem as partes pedidas)
