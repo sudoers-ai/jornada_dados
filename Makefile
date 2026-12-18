@@ -17,7 +17,7 @@ DC    := docker compose
 # liga.mk. O banco carregado pelo momento e o PostgreSQL transacional, com o
 # OLTP no schema public e o universo inteiro no schema liga.
 LIGA_SERVICO_BANCO := postgres-oltp
-LIGA_VOLUME_BANCO  := postgres_oltp_data
+LIGA_VOLUME_BANCO  := postgres_oltp_data_pg16
 LIGA_DB_USER       := sudoers
 LIGA_DB_NAME       := liga_sudoers
 LIGA_CMD_MOMENTO   := $(DC) exec -T postgres-oltp psql -tAqX -U sudoers -d liga_sudoers -c "SELECT nome FROM liga.momento LIMIT 1"
@@ -120,3 +120,30 @@ testar-com-solucao: subir ## (prova privada) trilha de referencia + solucoes apr
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>" && exit 1)
 	@bash scripts/trilha_referencia.sh
 	@bash scripts/testar_cenarios.sh "$(SOLUCOES)"
+
+# ---- restaurar-momento: o Airflow reinicia no fim ----
+# Sobrescreve o alvo do liga.mk (copia fiel, que nao se edita). O banco de
+# metadados do Airflow mora no volume do PostgreSQL transacional: ao recriar o
+# volume, o Airflow ficaria ligado a um banco que nao existe mais. Por isso o
+# banco e esperado de pe e o Airflow reinicia depois.
+restaurar-momento: liga-env ## recarrega o momento (APAGA o banco; SIM=1 pula a confirmacao)
+	@if [ "$(SIM)" != "1" ]; then \
+	  echo "  Isto APAGA o banco e recarrega o momento $(MOMENTO)."; \
+	  printf "  Para confirmar, digite SIM: "; read r; \
+	  [ "$$r" = "SIM" ] || { echo "  Cancelado."; exit 1; }; \
+	fi
+	@$(DC) rm -sfv $(LIGA_SERVICO_BANCO) >/dev/null 2>&1 || true
+	@proj='$(LIGA_PROJETO)'; proj=$${proj:-$$(basename "$$PWD")}; \
+	 docker volume rm -f "$${proj}_$(LIGA_VOLUME_BANCO)" >/dev/null
+	@$(DC) up -d $(LIGA_SERVICO_BANCO)
+	@echo "  Momento $(MOMENTO) sera recarregado na subida do banco; aguardando..."
+	@n=0; until $(DC) exec -T $(LIGA_SERVICO_BANCO) pg_isready -q -h 127.0.0.1 -U $(LIGA_DB_USER) -d $(LIGA_DB_NAME); do \
+	  n=$$((n+1)); \
+	  [ $$n -le 90 ] || { echo "  O banco nao subiu em 3 minutos: veja make logs s=postgres_oltp"; exit 1; }; \
+	  sleep 2; \
+	done
+	@if [ -n "$$($(DC) ps -aq airflow)" ]; then \
+	  echo "  Reiniciando o Airflow (o banco dele mora neste volume)..."; \
+	  $(DC) restart airflow || exit 1; \
+	fi
+	@echo "  Pronto."

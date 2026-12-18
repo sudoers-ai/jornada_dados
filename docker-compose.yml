@@ -27,7 +27,7 @@ services:
     command: >
       postgres -c wal_level=logical -c max_replication_slots=5 -c max_wal_senders=5      
     volumes:
-      - postgres_oltp_data:/var/lib/postgresql/data
+      - postgres_oltp_data_pg16:/var/lib/postgresql/data
       - momento:/momento:ro
       - ./postgresql-init/00_schema.sql:/docker-entrypoint-initdb.d/00_schema.sql
       - ./postgresql-init/02_create_airflow_db.sql:/docker-entrypoint-initdb.d/02_create_airflow_db.sql
@@ -45,7 +45,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - postgres_olap_data:/var/lib/postgresql/data
+      - postgres_olap_data_pg16:/var/lib/postgresql/data
       - ./postgresql-init/olap.sql:/docker-entrypoint-initdb.d/olap.sql      
     networks:
       - app_network      
@@ -187,8 +187,10 @@ services:
 
 volumes:
   momento:
-  postgres_oltp_data:
-  postgres_olap_data:
+  # _pg16: nome novo de proposito. O volume antigo (Postgres 15) nao sobe com o
+  # Postgres 16; com o nome novo, quem ja tinha o curso ganha uma base nova.
+  postgres_oltp_data_pg16:
+  postgres_olap_data_pg16:
   airflow_logs:
   dbt_project:
   delta_lake:

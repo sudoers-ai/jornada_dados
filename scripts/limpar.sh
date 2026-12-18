@@ -29,8 +29,9 @@ for c in $containers; do
 done
 for v in $volumes; do
   case "$v" in
-    *_postgres_oltp_data) o="o transacional e o banco do Airflow (usuário e histórico)" ;;
-    *_postgres_olap_data) o="o Data Warehouse" ;;
+    *_postgres_oltp_data_pg16) o="o transacional e o banco do Airflow (usuário e histórico)" ;;
+    *_postgres_olap_data_pg16) o="o Data Warehouse" ;;
+    *_postgres_oltp_data|*_postgres_olap_data) o="banco de antes da versão nova (já sem uso)" ;;
     *_minio_data)         o="os buckets raw, trusted e refined (as tabelas Delta)" ;;
     *)                    o="" ;;
   esac
@@ -50,6 +51,11 @@ if [ "${SIM:-}" != "1" ]; then
 fi
 if ! docker compose down -v; then
   echo; erro "o Docker não conseguiu apagar tudo: leia a mensagem acima e rode make limpar de novo."; echo; exit 1
+fi
+# o down -v só apaga os volumes do compose atual: sobram os de antes da versão nova
+restos=$(docker volume ls -q --filter "label=com.docker.compose.project=$projeto" 2>/dev/null)
+if [ -n "$restos" ] && ! docker volume rm $restos >/dev/null; then
+  echo; erro "o Docker não conseguiu apagar os volumes antigos ($restos): rode make limpar de novo."; echo; exit 1
 fi
 echo
 ok "ambiente apagado. Para recomeçar: make subir"

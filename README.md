@@ -284,6 +284,8 @@ make parar
 
 > Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos e rode `make atualizar`.
 
+> Já tinha este curso de antes? Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga, e o que você fez na base antiga não é reaproveitado. O volume antigo fica sem uso até você rodar `make limpar`, que apaga os dois.
+
 > **Validação rápida:** quando o `docker compose ps` mostrar os 7 serviços como `Up`, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
 
 ### 🧭 Onde eu parei? Fiz certo?

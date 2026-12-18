@@ -67,7 +67,8 @@ conferir_porta 9000 "MinIO"                   minio
 conferir_porta 9001 "console do MinIO"        minio
 conferir_porta 7077 "Spark"                   spark
 conferir_porta 8081 "tela do Spark"           spark
-conferir_porta 8085 "Spark"                   sparkconferir_porta 9092 "Kafka"                   kafka
+conferir_porta 8085 "Spark"                   spark
+conferir_porta 9092 "Kafka"                   kafka
 conferir_porta 8083 "Debezium"                debezium
 conferir_porta 8080 "Airflow"                 airflow
 
