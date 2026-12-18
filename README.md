@@ -1,5 +1,8 @@
 # 🚀 Jornada Engenharia de Dados — Mapa do Engenheiro de Dados
 
+> 🗺️ **Na Jornada, este curso é «O painel que parou».** Você leva o dado da origem até o painel e faz a informação chegar todo dia, sem furos.
+> Veja onde ele fica no [Mapa da Jornada](https://sudoers-ai.github.io/#/mapa/jornada_dados) e [como a Jornada funciona](https://sudoers-ai.github.io/#/como).
+
 ![Desafio Engenheiro de Dados](Desafio%20-%20Jornada%20Engenharia%20de%20Dados.png "Desafio Engenheiro de Dados")
 
 Bem-vindo ao **Mapa do Engenheiro de Dados**: um programa 100% prático que simula cenários reais do mercado. Aqui você vai subir uma **arquitetura moderna** (transacional, CDC, streaming, DW e lake) e executar **pipelines ponta a ponta**, do **OLTP** ao **Delta Lake**, com orquestração e transformação.
