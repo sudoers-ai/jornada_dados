@@ -73,7 +73,7 @@ conferir:    ## confere uma etapa (make conferir e=2) ou um chamado (make confer
 	      echo "     make conferir c=j1  (um chamado do dia a dia: make cenarios lista todos)"; exit 1; fi
 
 logs:        ## mostra o log de um servico (make logs s=debezium)
-	@test -n "$(s)" || (echo "uso: make logs s=debezium   (postgres_oltp, postgres_olap, minio, spark, zookeeper, kafka, debezium, airflow)" && exit 1)
+	@test -n "$(s)" || (echo "uso: make logs s=debezium   (postgres_oltp, postgres_olap, minio, spark, kafka, debezium, airflow)" && exit 1)
 	@docker logs --tail 80 $(s)
 
 # ---------------------------------------------------------- chamados do dia a dia
@@ -108,12 +108,14 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 testar-docs: ## (manutencao) sentinela da familia de imagens
 	@python3 checar_familia.py
 
-testar-sem-solucao: subir ## (prova publica) etapas e chamados reprovam sem nada feito + docs
+testar-sem-solucao: subir ## (prova publica) etapas reprovam sem nada feito + trilha de referencia + chamados sem solucao + docs
 	@echo "  aguardando os servicos ficarem prontos..."
 	@bash scripts/testar_etapas_reprova.sh
+	@bash scripts/trilha_referencia.sh
 	@bash scripts/testar_cenarios.sh
 	@$(MAKE) --no-print-directory testar-docs
 
-testar-com-solucao: subir ## (prova privada) aplica as solucoes: aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
+testar-com-solucao: subir ## (prova privada) trilha de referencia + solucoes aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>" && exit 1)
+	@bash scripts/trilha_referencia.sh
 	@bash scripts/testar_cenarios.sh "$(SOLUCOES)"
