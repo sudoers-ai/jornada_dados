@@ -10,7 +10,7 @@ for f in $(cd cenarios/s1/eventos && find . -name '*.json' | sort); do
 done
 # quem esta no cadastro, o ultimo lsn e o proximo offset: a conferencia grava eventos novos a partir daqui
 echo "1001 1002 1003 1005 1006 1007 1008 1009 1010 1011 1012 1013 1014 1016 1017 1018 1019 1020 1021 1023 1024 1025 1026 1027 1028 1029 1030 1031 1032 1034" > "$ESTADO/s1.vivos"
-echo "24466524 100 1" > "$ESTADO/s1.contador"
+echo "24466524 100 1 1737658827" > "$ESTADO/s1.contador"   # lsn, offset, quantas conferencias, o ultimo horario usado
 rm -f "$ESTADO/s1.novos"
 echo "  Criando as tabelas no Spark (leva uns 30 segundos)..."
 # o DROP de um nome que e view com DROP TABLE (ou o contrario) da erro: o spark_sql segue em frente

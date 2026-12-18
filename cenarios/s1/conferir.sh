@@ -19,7 +19,7 @@ passou "os eventos do raw estão como chegaram"
 # 2. chegam eventos novos, na pasta de hoje: um cliente muda de telefone duas vezes (o arquivo
 #    da segunda mudanca tem o nome menor, e o servidor dela grava no horario de Brasilia), outro
 #    muda uma vez, um cliente novo entra, outro sai, e um evento vem repetido
-read -r s1_lsn s1_off s1_n < "$ESTADO/s1.contador"
+read -r s1_lsn s1_off s1_n s1_ult < "$ESTADO/s1.contador"
 set -- $(cat "$ESTADO/s1.vivos")
 s1_qtd=$#
 s1_x=$(eval echo "\${$((RANDOM % s1_qtd + 1))}")
@@ -37,6 +37,8 @@ s1_evento() {  # op id nome telefone atualizado_em(us) lsn ts_ms(da origem)
 }
 s1_novos=(Roberta\ Sales Diego\ Fontoura Larissa\ Brandao Mateus\ Correia Patricia\ Lobo Gustavo\ Rezende Tatiane\ Moura Leandro\ Pires)
 s1_agora=$(date +%s)
+# o horario nunca volta atras: os eventos desta conferencia sao todos depois dos da anterior
+[ "$s1_agora" -gt $(( ${s1_ult:-0} + 3000 )) ] || s1_agora=$(( ${s1_ult:-0} + 3001 ))
 s1_p1=$(s1_tel); s1_p2=$(s1_tel); s1_p3=$(s1_tel); s1_p4=$(s1_tel)
 s1_nz=${s1_novos[$((s1_n % 8))]}
 s1_dia=$(date -u +year=%Y/month=%m/day=%d)
@@ -52,7 +54,7 @@ printf '%s\n' "$s1_ev_x2" "$s1_ev_z" "$s1_ev_y" | s1_grava "crm.public.contatos+
   && printf '%s\n' "$s1_ev_x1" "$s1_ev_d" "$s1_ev_y" | s1_grava "crm.public.contatos+1+$(printf %010d $((s1_off + 1))).json"
 if [ $? != 0 ]; then falhou "não consegui gravar os eventos novos no MinIO (make logs s=minio)"; return 0; fi
 echo "$s1_z;$s1_nz" >> "$ESTADO/s1.novos"
-echo "$((s1_lsn + 6000)) $((s1_off + 2)) $((s1_n + 1))" > "$ESTADO/s1.contador"
+echo "$((s1_lsn + 6000)) $((s1_off + 2)) $((s1_n + 1)) $s1_agora" > "$ESTADO/s1.contador"
 echo " $* $s1_z " | sed "s/ $s1_d / /" | xargs > "$ESTADO/s1.vivos"
 passou "chegaram eventos novos na pasta de hoje: o cliente $s1_x mudou de telefone duas vezes, o $s1_z entrou e o $s1_d saiu"
 

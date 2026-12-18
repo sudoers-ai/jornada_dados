@@ -9,6 +9,7 @@ END IF;
 ```
 
 Faça o mesmo para o valor total, os pedidos repetidos (`GROUP BY id_pedido HAVING count(*) > 1`
-e `EXISTS` na `chamados.vendas`), o cliente, o valor e o dia. Depois de rodar o arquivo: apague
-da `chamados.vendas` o que veio do lote do dia 26 e chame a função para ele e para os dois que
-esperam. Por fim: `make conferir c=s3`.
+e `EXISTS` na `chamados.vendas`), o cliente, o valor e o dia. Se o lote já tem pedidos na
+`chamados.vendas`, a função não faz nada (`RETURN 'já publicado'`). Depois de rodar o arquivo:
+apague da `chamados.vendas` o que veio do lote do dia 26 e chame a função para ele e para os dois
+que esperam. Por fim: `make conferir c=s3`.
