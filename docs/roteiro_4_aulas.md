@@ -56,8 +56,9 @@ e chega ao desenho final da plataforma, sempre fechando cada bloco com o
 1. **Formatos de arquivo** ([formatos](../formatos/README.md)): grave os mesmos
    dados em CSV, JSON e Parquet e compare tamanho e leitura. **Conta para a
    nota.** (`make conferir e=6`)
-2. **Desenho da plataforma** ([plataforma](../plataforma/README.md)): entregue o
-   documento com o desenho que você montou. **O professor avalia.**
+2. **Desenho da plataforma** ([plataforma](../plataforma/README.md)): envie ao Cogno o
+   documento com o desenho que você montou. Ele pede ao professor a validação
+   do conteúdo.
    (`make conferir e=7` confere o formato)
 3. Quer praticar mais? Vão os [chamados do dia a dia](../README.md#-chamados-do-dia-a-dia)
    e os [desafios](../desafios/desafios.md).

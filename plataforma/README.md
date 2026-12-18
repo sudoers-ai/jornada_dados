@@ -27,7 +27,7 @@ uma há um marcador `(preencha ...)` dizendo o que escrever. **Troque cada
 marcador pelo seu texto.** Enquanto sobrar algum `(preencha ...)`, a conferência
 reprova — é o sinal de que ainda falta preencher uma parte.
 
-Entregue o arquivo plataforma/desenho.md como o professor pedir.
+Quando terminar, envie o arquivo plataforma/desenho.md ao Cogno, no grupo da Liga. Ele confere e pede ao professor a validação do conteúdo.
 
 ## As partes pedidas
 
