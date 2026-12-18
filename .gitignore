@@ -6,3 +6,6 @@ dbt_project/models/*/chamados/
 # Python
 __pycache__/
 *.pyc
+
+# trava local da versao da familia/momento (liga.mk)
+.liga.lock
