@@ -33,7 +33,7 @@ comando das tarefas da DAG `dbt_run_dag`, e guarda a saída em `chamados/<c>.car
   (o `p2` apaga outro produto, o `p3` edita e cadastra avaliações). Refazer a trilha, apagar à mão
   ou um `--full-refresh` não fecham o chamado. A conferência não usa o Airflow.
 * **A última linha diz o que falta**, em português: é ela que a Jornada mostra.
-* **O repositório não sabe de moedas.** O relógio, o preço das dicas e as moedas são da Jornada.
+* **O repositório não sabe de tokens de conhecimento.** O relógio, o preço das dicas e os tokens de conhecimento são da Jornada.
 * **Sem solução aqui:** o repositório é público. As soluções ficam num lugar privado.
 
 ## Os três do Júnior
