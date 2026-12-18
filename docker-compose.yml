@@ -1,25 +1,42 @@
 services:
+  # liga-dados: imagem SO de dados do momento da Liga. Popula o volume 'momento'
+  # (public OLTP + o universo inteiro no schema liga) e encerra; o Postgres
+  # carrega dele na primeira subida. Restaurar: make restaurar-momento.
+  liga-dados:
+    image: ghcr.io/sudoers-ai/liga-dados:${MOMENTO}
+    command: ["true"]
+    volumes:
+      - momento:/momento
+    networks:
+      - app_network
+
   postgres-oltp:
-    image: postgres:15
+    image: pgvector/pgvector:pg16
     container_name: postgres_oltp
+    depends_on:
+      liga-dados:
+        condition: service_completed_successfully
     environment:
       POSTGRES_USER: sudoers
       POSTGRES_PASSWORD: sudoers
       POSTGRES_DB: liga_sudoers
       POSTGRES_INITDB_ARGS: "--data-checksums"
+      LIGA_MOMENTO: ${MOMENTO}
     ports:
       - "5432:5432"
     command: >
       postgres -c wal_level=logical -c max_replication_slots=5 -c max_wal_senders=5      
     volumes:
       - postgres_oltp_data:/var/lib/postgresql/data
+      - momento:/momento:ro
+      - ./postgresql-init/00_schema.sql:/docker-entrypoint-initdb.d/00_schema.sql
       - ./postgresql-init/02_create_airflow_db.sql:/docker-entrypoint-initdb.d/02_create_airflow_db.sql
-      - ./postgresql-init/oltp.sql:/docker-entrypoint-initdb.d/oltp.sql
+      - ./postgresql-init/10_momento.sh:/docker-entrypoint-initdb.d/10_momento.sh
     networks:
       - app_network      
 
   postgres-olap:
-    image: postgres:15
+    image: pgvector/pgvector:pg16
     container_name: postgres_olap
     environment:
       POSTGRES_USER: sudoers
@@ -77,6 +94,11 @@ services:
     networks:
       - app_network      
 
+  # NOTA (unificacao 2027.1): Kafka, Zookeeper e Debezium seguem nas imagens
+  # atuais. A migracao para a familia (apache/kafka:3.9.0 em KRaft, sem
+  # Zookeeper, e quay.io/debezium/connect:2.7.3.Final) exige revisar os
+  # conectores e os jars do Kafka Connect e so se prova com o ambiente no ar:
+  # fica para a conferencia final (alinhar com a unificacao do streaming).
   kafka:
     image: confluentinc/cp-kafka:7.2.13
     container_name: kafka
@@ -118,10 +140,10 @@ services:
 
 
   airflow:
-    image: apache/airflow:2.6.1
+    image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA}
     container_name: airflow
     environment:
-      PYTHONPATH: /home/airflow/.local/lib/python3.7/site-packages
+      PYTHONPATH: /home/airflow/.local/lib/python3.11/site-packages
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: 'postgresql+psycopg2://sudoers:sudoers@postgres-oltp:5432/airflow'
       AIRFLOW__CORE__FERNET_KEY: 'E_fqkKFRU_B5HA8kjT_KxbYJkLRq80yWPXUzLWm52Pg='
@@ -138,6 +160,9 @@ services:
     networks:
       - app_network    
 
+  # NOTA (unificacao 2027.1): a liga-spark ainda nao foi publicada (a versao do
+  # Spark aguarda decisao do dono). O Spark fica na imagem atual ate la; quando
+  # a liga-spark sair, trocar por image: ghcr.io/sudoers-ai/liga-spark:${FAMILIA}.
   spark:
     image: bitnamilegacy/spark:3.5.3
     user: "1001:0"
@@ -184,6 +209,7 @@ services:
       - app_network      
 
 volumes:
+  momento:
   postgres_oltp_data:
   postgres_olap_data:
   airflow_logs:

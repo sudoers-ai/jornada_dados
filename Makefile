@@ -11,7 +11,25 @@
 SHELL := /bin/bash
 DC    := docker compose
 
-.PHONY: ajuda verificar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql dbt testar-cenarios
+# ---------------------------------------------------------- familia + momento
+# Pecas comuns da Jornada (imagens da familia 2027.1 e momento da Liga): os
+# alvos instalar, atualizar, restaurar-momento e conferir-momento vem do
+# liga.mk. O banco carregado pelo momento e o PostgreSQL transacional, com o
+# OLTP no schema public e o universo inteiro no schema liga.
+LIGA_SERVICO_BANCO := postgres-oltp
+LIGA_VOLUME_BANCO  := postgres_oltp_data
+LIGA_DB_USER       := sudoers
+LIGA_DB_NAME       := liga_sudoers
+LIGA_CMD_MOMENTO   := $(DC) exec -T postgres-oltp psql -tAqX -U sudoers -d liga_sudoers -c "SELECT nome FROM liga.momento LIMIT 1"
+LIGA_CMD_CONFERIR  := bash scripts/conferir_momento.sh
+include liga.mk
+
+# os containers que gravam em pasta montada rodam com o seu usuario
+export UID := $(shell id -u)
+export GID := $(shell id -g)
+
+.PHONY: ajuda verificar instalar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql dbt \
+        testar-cenarios testar-docs testar-sem-solucao testar-com-solucao
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -28,7 +46,7 @@ ajuda:  ## mostra esta ajuda
 verificar:   ## confere Docker, portas e memoria ANTES de subir
 	@bash scripts/verificar.sh
 
-subir:       ## sobe os 8 servicos em segundo plano (retoma de onde parou)
+subir: .liga.lock liga-aviso ## sobe os servicos em segundo plano (retoma de onde parou)
 	$(DC) up -d
 	@echo ""
 	@echo "  Servicos subindo. Debezium e Airflow levam cerca de 1 minuto."
@@ -84,3 +102,18 @@ dbt:         ## roda o dbt como a DAG dbt_run_dag: bronze, silver e gold (make d
 
 testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA testa tambem as solucoes
 	@bash scripts/testar_cenarios.sh $(s)
+
+
+# -------------------------------------------------------- provas (publico/privado)
+testar-docs: ## (manutencao) sentinela da familia de imagens
+	@python3 checar_familia.py
+
+testar-sem-solucao: subir ## (prova publica) etapas e chamados reprovam sem nada feito + docs
+	@echo "  aguardando os servicos ficarem prontos..."
+	@bash scripts/testar_etapas_reprova.sh
+	@bash scripts/testar_cenarios.sh
+	@$(MAKE) --no-print-directory testar-docs
+
+testar-com-solucao: subir ## (prova privada) aplica as solucoes: aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
+	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>" && exit 1)
+	@bash scripts/testar_cenarios.sh "$(SOLUCOES)"
