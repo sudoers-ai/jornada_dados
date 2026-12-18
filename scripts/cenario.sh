@@ -52,6 +52,61 @@ spark_ocupado() { dex spark pgrep -f SparkSQLCLIDriver >/dev/null; }
 spark_arquivo() { docker exec -i spark bash -c 'cat > /tmp/chamado.sql && spark-sql -S -f /tmp/chamado.sql' < "$1"; }
 spark_sql()     { LIMITE=180 dex spark spark-sql -S --hiveconf hive.cli.errors.ignore=true -e "$1"; }
 
+# ---- os chamados do dbt (p1 a p3): pedem a etapa 4 e rodam a carga como a DAG dbt_run_dag
+# as tabelas do catalogo do Spark nestes schemas, uma por linha: schema.tabela
+tabelas_spark() {
+  local s q=""
+  for s in "$@"; do q="$q SELECT '@$s'; SHOW TABLES IN $s;"; done
+  spark_sql "$q" | awk '/^@/ {s = substr($1, 2); next} s != "" && NF {print s "." $1}'
+}
+dbt_instalado() { LIMITE=30 dex spark bash -c 'export PATH=/.local/bin:~/.local/bin:$PATH; command -v dbt' >/dev/null; }
+precisa_etapa4() {
+  local cat t falta=""
+  dbt_instalado || recusa "Este chamado vem depois da etapa 4: o dbt precisa estar instalado no container spark (dbt_project/README.md, Instalando o DBT). Confira com: make conferir e=4"
+  spark_ocupado && recusa "Há um spark-sql aberto em outro terminal. Feche-o (o catálogo do Spark aceita uma sessão por vez) e abra de novo."
+  cat=" $(tabelas_spark oltp bronze silver gold | tr '\n' ' ') "
+  for t in oltp.pedidos oltp.itens_pedidos oltp.produtos oltp.categorias bronze.pedidos bronze.produtos \
+           silver.fato_pedidos silver.dim_produtos silver.dim_pessoas gold.itens_by_person; do
+    case "$cat" in *" $t "*) ;; *) falta="$falta $t" ;; esac
+  done
+  [ -z "$falta" ] || recusa "Este chamado vem depois da etapa 4: falta(m) no catálogo do Spark:$falta (dbt_project/README.md). Confira com: make conferir e=4"
+}
+# carga "bronze silver gold": roda scripts/dbt.sh e guarda a saida em chamados/<c>.carga.log;
+# quando falha, CARGA_ERRO diz em que camada e em que modelo parou
+CARGA_ERRO=""
+carga() {
+  mkdir -p chamados
+  bash scripts/dbt.sh "$@" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > "chamados/$CHAMADO.carga.log"
+  if [ "${PIPESTATUS[0]}" = 0 ]; then CARGA_ERRO=""; return 0; fi
+  CARGA_ERRO=$(grep -v '^\s*$' "chamados/$CHAMADO.carga.log" | tail -1 | sed 's/^ *❌ *//; s/ (o erro está acima.*//')
+  return 1
+}
+# o status de um modelo na ultima execucao do dbt (success, error, skipped ou ausente)
+dbt_status() {
+  LIMITE=20 dex spark python3 -c '
+import json, sys
+r = json.load(open("/tmp/target/run_results.json"))
+print(next((x["status"] for x in r["results"] if x["unique_id"].split(".")[-1] == sys.argv[1]), "ausente"))' "$1" || echo ausente
+}
+# o modelo do chamado entra no projeto do dbt (dbt_project/models/<camada>/chamados/, fora do git);
+# uma versao sua, diferente da original, fica guardada em chamados/
+modelo_instala() {   # modelo_instala cenarios/p1/modelo.sql dbt_project/models/gold/chamados/x.sql
+  mkdir -p "$(dirname "$2")" chamados
+  if [ -f "$2" ] && ! cmp -s "$1" "$2"; then
+    cp "$2" "chamados/$CHAMADO.anterior.sql"
+    echo -e "  ${C}A versão que você tinha de $2 ficou em chamados/$CHAMADO.anterior.sql${F}"
+  fi
+  cp "$1" "$2"
+}
+# no desfazer: o modelo sai do projeto (a DAG para de roda-lo) e vai para chamados/
+modelo_guarda() {   # modelo_guarda dbt_project/models/gold/chamados/x.sql
+  [ -f "$1" ] || return 0
+  mkdir -p chamados
+  mv "$1" "chamados/${CHAMADO}_$(basename "$1")"
+  rmdir "$(dirname "$1")" 2>/dev/null
+  echo -e "  ${C}O modelo $(basename "$1") saiu do dbt e ficou em chamados/${CHAMADO}_$(basename "$1")${F}"
+}
+
 # -------------------------------------------------------------- comandos
 abrir() {
   local c="$1" x feitos=""
