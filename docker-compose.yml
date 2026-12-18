@@ -3,7 +3,7 @@ services:
   # (public OLTP + o universo inteiro no schema liga) e encerra; o Postgres
   # carrega dele na primeira subida. Restaurar: make restaurar-momento.
   liga-dados:
-    image: ghcr.io/sudoers-ai/liga-dados:${MOMENTO}
+    image: ghcr.io/sudoers-ai/liga-dados:${MOMENTO:-v1-padrao-2026-09}
     command: ["true"]
     volumes:
       - momento:/momento
@@ -21,7 +21,7 @@ services:
       POSTGRES_PASSWORD: sudoers
       POSTGRES_DB: liga_sudoers
       POSTGRES_INITDB_ARGS: "--data-checksums"
-      LIGA_MOMENTO: ${MOMENTO}
+      LIGA_MOMENTO: ${MOMENTO:-v1-padrao-2026-09}
     ports:
       - "5432:5432"
     command: >
@@ -115,7 +115,7 @@ services:
 
 
   airflow:
-    image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA}
+    image: ghcr.io/sudoers-ai/liga-airflow:${FAMILIA:-2027.1}
     container_name: airflow
     environment:
       PYTHONPATH: /home/airflow/.local/lib/python3.11/site-packages
