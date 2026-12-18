@@ -132,19 +132,15 @@ Volte ao `spark-sql` (`docker exec -it spark bash` e `spark-sql`) e conte as
 linhas lendo cada pasta direto pelo caminho:
 
 ```sql
-SELECT count(*) FROM parquet.\`s3a://refined/formatos/parquet\`;
-SELECT count(*) FROM json.\`s3a://refined/formatos/json\`;
-SELECT count(*) FROM csv.\`s3a://refined/formatos/csv\`;
+SELECT count(*) FROM parquet.`s3a://refined/formatos/parquet`;
+SELECT count(*) FROM json.`s3a://refined/formatos/json`;
+CREATE TEMPORARY VIEW csv_lido USING csv OPTIONS (path 's3a://refined/formatos/csv', header 'true');
+SELECT count(*) FROM csv_lido;
 ```
 
 **Saída esperada:** as três contagens são iguais (os mesmos dados). Repare que a
 do Parquet volta na hora: ele guarda a contagem nos metadados e nem precisa abrir
 os dados.
-
-**Se der errado:** no CSV, a primeira linha é o cabeçalho; se a contagem vier com
-1 a mais, adicione `OPTIONS (header 'true')`:
-`SELECT count(*) FROM csv.\`s3a://refined/formatos/csv\` ...` — ou confira que o
-passo 2 gravou o CSV com `header 'true'`.
 
 ## ✅ Confira a etapa
 

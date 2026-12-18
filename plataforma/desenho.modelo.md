@@ -1,8 +1,8 @@
 # Desenho da plataforma — Liga Sudoers
 
 > Modelo de entrega da etapa 7. Copie este arquivo para `plataforma/desenho.md`
-> e troque cada `(preencha ...)` pelo seu texto. A conferência (`make conferir e=7`)
-> checa que todas as seções existem e que nenhum `(preencha ...)` ficou para trás.
+> e troque cada marcador pelo seu texto. A conferência (`make conferir e=7`)
+> checa que todas as seções existem e que nenhum marcador ficou para trás.
 > A nota é do professor.
 
 **Autor:** (preencha seu nome)

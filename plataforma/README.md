@@ -27,6 +27,8 @@ uma há um marcador `(preencha ...)` dizendo o que escrever. **Troque cada
 marcador pelo seu texto.** Enquanto sobrar algum `(preencha ...)`, a conferência
 reprova — é o sinal de que ainda falta preencher uma parte.
 
+Entregue o arquivo plataforma/desenho.md como o professor pedir.
+
 ## As partes pedidas
 
 O documento precisa ter estas seções (são as que a conferência procura, e as que
