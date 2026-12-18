@@ -40,3 +40,11 @@ corrigido). O lote barrado fica com `status = 'barrado'` na `chamados.lotes`, co
    sua função para cada um.
 
 Não altere a recepção nem o controle do parceiro: o lote ruim é barrado, e não consertado.
+
+<!-- videos:inicio -->
+## 💡 Dica de apoio (grátis)
+
+Esta dica é grátis: o material explica o conceito por trás do chamado, não a resposta.
+
+- [Contrato de Dados  Evite Problemas e Colabore Melhor](https://www.youtube.com/shorts/34VocKcma38) — corte rápido
+<!-- videos:fim -->

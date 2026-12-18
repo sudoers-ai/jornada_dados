@@ -12,6 +12,14 @@ cada um. É a diferença entre um formato de **texto** (CSV, JSON) e um formato
 > **Esta etapa conta para a nota.** No fim, o `make conferir e=6` só passa com os
 > três arquivos que **você** gravou no lake.
 
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Dado não estruturado também tem valor](https://www.youtube.com/shorts/xqwtyWzLCPk) — corte rápido
+- [Aula 12 - Formatos de Arquivos (Hudi, Delta, Iceberg)](https://www.youtube.com/watch?v=uqm6x2mjJuA)
+- [Aula 11 - Delta parquet](https://www.youtube.com/watch?v=oZlhQDpP2o0)
+<!-- videos:fim -->
+
 ## Antes de começar
 
 Esta etapa usa só o **MinIO**, o **Spark** e o **PostgreSQL analítico**

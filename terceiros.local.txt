@@ -1,0 +1,4 @@
+# Imagens de terceiros proprias deste curso (alem do terceiros.txt comum).
+# O copiar_familia.sh nao mexe neste arquivo; o checar_familia.py le os dois.
+# excecao declarada 2027.1 do jornada_dados: Spark fica no 3.5.3 (candidato a 2027.2)
+bitnamilegacy/spark

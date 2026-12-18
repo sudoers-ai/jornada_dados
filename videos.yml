@@ -1,0 +1,169 @@
+# videos.yml - videos, cortes e artigos do curso de Engenharia de Dados, por etapa e por
+# chamado, mais os cortes de apoio e as aulas para aprofundar. So ids: os titulos vem
+# SEMPRE do catalogo (verbatim). Nunca inventar id nem titulo.
+# Gere/confira com: python3 gerar_videos.py [--conferir]  (sempre na raiz do curso)
+canal: "@TalkSudoers"
+catalogo: ferramentas/familia/videos/canal_2026-12-18.tsv
+catalogo_medium: ferramentas/familia/videos/medium_2026-12-18.tsv
+curso_readme: README.md
+# A etapa 0 e o proprio README do curso: a chave dela e "." (a pasta raiz, por isso
+# o gerador tem de rodar na raiz do curso, como faz o make conferir-videos).
+etapas_glob:
+  - README.md
+  - quickstart/README.md
+  - delta_lake/README.md
+  - debezium/README.md
+  - kafka/README.md
+  - dbt_project/README.md
+  - airflow_dags/README.md
+  - formatos/README.md
+  - plataforma/README.md
+chamados_path: cenarios/{c}/chamado.md
+
+# Videos por etapa (chave: nome da pasta). O corte rapido vem primeiro, depois as aulas.
+# O "Introducao ao ambiente" (Kc-mmy8eMcA) estava ligado a mao no README e nas etapas.
+# As etapas sem corte (0 e 5) nao tem corte do assunto no canal.
+etapas:
+  .:
+    - JjW6LEd0ExM
+    - 3qxYuwKE2FQ
+    - FGNX5V7Ug-8
+    - Kc-mmy8eMcA
+  quickstart:
+    - Mih933R15Qc
+    - vztJ0ni4oY8
+    - Zf_tqpZoC0w
+    - Kc-mmy8eMcA
+  delta_lake:
+    - kWVAAT_fgEs
+    - BQwbPlHTvFk
+    - oZlhQDpP2o0
+    - ErSE1YH3oOk
+    - U2IR65IFoRo
+    - MPjxIrXJB6E
+    - Kc-mmy8eMcA
+  debezium:
+    - 4Sd3pMO16Ak
+    - gnHJrsGMIQc
+    - Kc-mmy8eMcA
+  kafka:
+    - Kc-mmy8eMcA
+  dbt_project:
+    - mx1U1QcI9pk
+    - EOar4HHU7wM
+    - 8FlTcSvS_gU
+    - Kc-mmy8eMcA
+  airflow_dags:
+    - teOaGidr4a8
+    - PjfHY-EWuZs
+    - Kc-mmy8eMcA
+  formatos:
+    - xqwtyWzLCPk
+    - uqm6x2mjJuA
+    - oZlhQDpP2o0
+  plataforma:
+    - NBCD5AgqPBs
+    - fypYvwFgwNQ
+
+# Artigos do Medium por etapa (so uso=curso; so os que casam com o assunto da etapa).
+artigos_etapas:
+  quickstart:
+    - 5111ea82dfce
+  delta_lake:
+    - bd043bff50b0
+  dbt_project:
+    - 393c8cb8298d
+
+# Um corte por chamado quando o canal tem um que case (conceito, nunca a resposta).
+# O j1 e o conector do Debezium; o j2, o arquivo do parceiro; o j3, a consulta no DW.
+# O s3 pede um contrato de dados (os outros chamados nao tem corte que case).
+chamados:
+  j1:
+    - 4Sd3pMO16Ak
+  j2:
+    - 34VocKcma38
+  j3:
+    - Pa35qsl8qfw
+  s3:
+    - 34VocKcma38
+
+# Cortes de apoio, por tema. O titulo muda porque o README ja tem a secao de documentos.
+apoio_titulo: "## 🎬 Cortes de apoio"
+apoio_intro: "Cortes rápidos sobre engenharia de dados, do armazenamento ao tempo real."
+apoio:
+  O trabalho do engenheiro de dados:
+    - YoMq30qhiK8
+    - 4WPYA2O6S5M
+    - Vi6kzSpgGiU
+  Do transacional ao Big Data:
+    - fdaLBW1Mcv8
+    - 2jGeOC6k08I
+    - Pa35qsl8qfw
+    - i3xo8Evhtjc
+  Armazenamento e processamento distribuído:
+    - Mih933R15Qc
+    - 0MiaV2wY-gg
+    - fvLcETEyRyE
+    - o0Tqy5DgRT0
+  ETL, ELT e formatos de dado:
+    - mx1U1QcI9pk
+    - xqwtyWzLCPk
+  Versionamento e dados sintéticos:
+    - kWVAAT_fgEs
+    - dyS5cCTjBJE
+  Streaming e tempo real:
+    - 4Sd3pMO16Ak
+    - vgyOYsLIjG0
+  Nuvem:
+    - -9fWGyLAz_I
+    - 4_xWeCiYYB0
+    - wAEfPiUsmBk
+  Contrato, qualidade e governança de dados:
+    - 34VocKcma38
+    - Hg0D4-jEIWA
+    - NBCD5AgqPBs
+
+# Aulas mais longas, para quem quer ir alem da trilha (as que nao estao numa etapa).
+aprofundar_intro: "Aulas e artigos mais longos, para quem quer ir além da trilha. Para ler os artigos com calma, no Medium, ou assistir na playlist [A História do Bit](https://www.youtube.com/playlist?list=PLN6BLxkzCZuM) (opcional)."
+aprofundar:
+  O curso do Transacional ao Big Data:
+    - ynrL9EMXX5A
+    - eMlWeO_bOyI
+    - EK2eNzZT6lk
+  SQL, OLTP e modelagem dimensional:
+    - zKQw_96fhd8
+    - gELwHl7hJEM
+    - xNRn1fO6GHY
+  Streaming e tempo real:
+    - PHh2s2NsfoQ
+    - SbPvboEf5lE
+    - RJDlf1eJiKk
+  DataOps, qualidade, governança e tendências:
+    - yTZyATYkNj8
+    - FdxxQfWHMeQ
+    - SaSXiymcBUE
+    - p-1COTAHoS4
+    - NbyxUyfEU-w
+    - 12IF4meoeu8
+  A História do Bit:
+    - G5k9r8bG_yQ
+
+# Artigos do Medium (so uso=curso): os que nao entraram numa etapa, por tema.
+artigos_aprofundar:
+  A História do Bit:
+    - 8bac3aab6705
+    - 7ab29ea18c50
+    - fce91374c7b0
+  Engenharia de dados no dia a dia:
+    - 8a614d8c9302
+  SQL, OLTP e modelagem dimensional:
+    - 359a7df80d80
+  DataOps, qualidade, governança e tendências:
+    - dcceb5b874f2
+  Nuvem e novas origens de dado:
+    - 1bb4329a1f5e
+    - 302c6ac9903f
+
+# Desafio Bilingue: artigo em ingles (so id), no fim de "Para aprofundar".
+desafio_bilingue:
+  - f581d3f12589

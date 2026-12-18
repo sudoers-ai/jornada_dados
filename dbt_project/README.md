@@ -11,8 +11,7 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
   * 1 ambiente PostgreSQL com modelagem transacional, usando 3 forma normal (3FN)
   * 1 ambiente PostgreSQL com modelagem dimensional. usando star schema. 
   * 1 ambiente com Debezium para CDC.
-  * 1 ambiente com Kafka para Streaming.
-  * 1 ambiente com Zookeeper para apoio aos serviços.
+  * 1 ambiente com Kafka (modo KRaft, sem Zookeeper) para Streaming.
   * 1 ambiente com Airflow para orquestração de pipelines.
   * 1 ambiente com DBT para Transformação de dados.
   * 1 ambiente com Spark para processamento distribuído.
@@ -29,7 +28,15 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
 
   * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (15.271 pedidos) e o DW. Confira com `make conferir e=0`.
 
-  [Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
+<!-- videos:inicio -->
+## 🎬 Vídeos e artigos desta etapa
+
+- [ETL ou ELT? A escolha certa faz diferença!](https://www.youtube.com/shorts/mx1U1QcI9pk) — corte rápido
+- [Aula 14 - DBT](https://www.youtube.com/watch?v=EOar4HHU7wM)
+- [Aula 19 - Entendendo DBT](https://www.youtube.com/watch?v=8FlTcSvS_gU)
+- [Data Modeling 01 - Introdução ao ambiente](https://www.youtube.com/watch?v=Kc-mmy8eMcA)
+- [Transformando dados em informação](https://medium.com/@aquino.vale/transformando-dados-em-informa%C3%A7%C3%A3o-393c8cb8298d) — artigo
+<!-- videos:fim -->
 
 
 ## Perfil e responsabilidades

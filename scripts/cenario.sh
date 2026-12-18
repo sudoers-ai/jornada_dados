@@ -10,8 +10,8 @@
 #   make cenario c=0      desfaz os chamados abertos (os seus arquivos ficam)
 #
 # Cada chamado e uma pasta em cenarios/<c>/ (veja cenarios/README.md). O
-# estado fica em .cenarios/, fora do git. O repositorio nao sabe de moedas:
-# o relogio e as moedas sao da Jornada.
+# estado fica em .cenarios/, fora do git. O repositorio nao sabe de placar:
+# o relogio e o placar sao da Jornada.
 # ==========================================================================
 set -uo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh
@@ -28,7 +28,7 @@ existe()     { [ -n "$1" ] && [ -f "cenarios/$1/chamado.md" ]; }
 titulo()     { sed -n 's/^# //p' "cenarios/$1/chamado.md" | head -1; }
 agora()      { date +%Y-%m-%dT%H:%M:%S; }
 md() {   # markdown simples, legivel no terminal
-  sed -E -e "s/^#+ (.*)/${NB}\1${NF}/" -e "s/\*\*([^*]+)\*\*/${NB}\1${NF}/g" \
+  sed -E -e '/^[[:space:]]*<!--.*-->[[:space:]]*$/d' -e "s/^#+ (.*)/${NB}\1${NF}/" -e "s/\*\*([^*]+)\*\*/${NB}\1${NF}/g" \
          -e 's/^>/│/' -e 's/^/  /' "$1" | tr -d "$CRASE"
 }
 desconhecido() {

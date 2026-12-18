@@ -11,8 +11,7 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
   * 1 ambiente PostgreSQL com modelagem transacional, usando 3 forma normal (3FN)
   * 1 ambiente PostgreSQL com modelagem dimensional. usando star schema. 
   * 1 ambiente com Debezium para CDC.
-  * 1 ambiente com Kafka para Streaming.
-  * 1 ambiente com Zookeeper para apoio aos serviços.
+  * 1 ambiente com Kafka (modo KRaft, sem Zookeeper) para Streaming.
   * 1 ambiente com Airflow para orquestração de pipelines.
   * 1 ambiente com DBT para Transformação de dados.
   * 1 ambiente com Spark para processamento distribuído.
@@ -29,7 +28,18 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
 
   * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (15.271 pedidos) e o DW. Confira com `make conferir e=0`.
 
-  [Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
+<!-- videos:inicio -->
+## 🎬 Vídeos e artigos desta etapa
+
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs) — corte rápido
+- [Aula 10 - DeltaLake](https://www.youtube.com/watch?v=BQwbPlHTvFk)
+- [Aula 11 - Delta parquet](https://www.youtube.com/watch?v=oZlhQDpP2o0)
+- [Aula 09 -  Simulando Delta](https://www.youtube.com/watch?v=ErSE1YH3oOk)
+- [Aula 08 -  Zonas  e Camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo)
+- [Aula 07 -  Zonas](https://www.youtube.com/watch?v=MPjxIrXJB6E)
+- [Data Modeling 01 - Introdução ao ambiente](https://www.youtube.com/watch?v=Kc-mmy8eMcA)
+- [Dados e o momento atual](https://medium.com/@aquino.vale/dados-e-o-momento-atual-bd043bff50b0) — artigo
+<!-- videos:fim -->
 
 
 ## Perfil e responsabilidades

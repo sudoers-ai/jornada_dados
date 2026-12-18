@@ -11,7 +11,28 @@
 SHELL := /bin/bash
 DC    := docker compose
 
-.PHONY: ajuda verificar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql dbt testar-cenarios
+# ---------------------------------------------------------- familia + momento
+# Pecas comuns da Jornada (imagens da familia 2027.1 e momento da Liga): os
+# alvos instalar, atualizar, restaurar-momento e conferir-momento vem do
+# liga.mk. O banco carregado pelo momento e o PostgreSQL transacional, com o
+# OLTP no schema public e o universo inteiro no schema liga.
+LIGA_SERVICO_BANCO := postgres-oltp
+LIGA_VOLUME_BANCO  := postgres_oltp_data_pg16
+LIGA_DB_USER       := sudoers
+LIGA_DB_NAME       := liga_sudoers
+LIGA_CMD_MOMENTO   := $(DC) exec -T postgres-oltp psql -tAqX -U sudoers -d liga_sudoers -c "SELECT nome FROM liga.momento LIMIT 1"
+# Acompanha o LIGA_CMD_MOMENTO: sai 0 se o banco responde (mesmo sem a tabela liga.momento),
+# para o conferir-momento dizer "Sua base e de antes do momento" em vez de "banco fora do ar".
+LIGA_CMD_BANCO_RESPONDE := $(DC) exec -T postgres-oltp psql -tAqX -U sudoers -d liga_sudoers -c "SELECT 1" >/dev/null 2>&1
+LIGA_CMD_CONFERIR  := bash scripts/conferir_momento.sh
+include liga.mk
+
+# os containers que gravam em pasta montada rodam com o seu usuario
+export UID := $(shell id -u)
+export GID := $(shell id -g)
+
+.PHONY: ajuda verificar instalar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql dbt \
+        testar-cenarios testar-docs testar-sem-solucao testar-com-solucao guarda-prova solucoes-existem
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -28,7 +49,7 @@ ajuda:  ## mostra esta ajuda
 verificar:   ## confere Docker, portas e memoria ANTES de subir
 	@bash scripts/verificar.sh
 
-subir:       ## sobe os 8 servicos em segundo plano (retoma de onde parou)
+subir: .liga.lock liga-aviso ## sobe os servicos em segundo plano (retoma de onde parou)
 	$(DC) up -d
 	@echo ""
 	@echo "  Servicos subindo. Debezium e Airflow levam cerca de 1 minuto."
@@ -55,7 +76,7 @@ conferir:    ## confere uma etapa (make conferir e=2) ou um chamado (make confer
 	      echo "     make conferir c=j1  (um chamado do dia a dia: make cenarios lista todos)"; exit 1; fi
 
 logs:        ## mostra o log de um servico (make logs s=debezium)
-	@test -n "$(s)" || (echo "uso: make logs s=debezium   (postgres_oltp, postgres_olap, minio, spark, zookeeper, kafka, debezium, airflow)" && exit 1)
+	@test -n "$(s)" || (echo "uso: make logs s=debezium   (postgres_oltp, postgres_olap, minio, spark, kafka, debezium, airflow)" && exit 1)
 	@docker logs --tail 80 $(s)
 
 # ---------------------------------------------------------- chamados do dia a dia
@@ -84,3 +105,59 @@ dbt:         ## roda o dbt como a DAG dbt_run_dag: bronze, silver e gold (make d
 
 testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA testa tambem as solucoes
 	@bash scripts/testar_cenarios.sh $(s)
+
+
+# -------------------------------------------------------- provas (publico/privado)
+# Guarda: as provas abaixo mexem no que e do aluno (chamados/, .cenarios/, tabelas
+# dos bancos). So rodam com CI=true (o GitHub ja define) ou SIM=1; sem isso o
+# scripts/guarda_prova.sh explica e sai com erro sem apagar nada.
+guarda-prova:
+	@SIM='$(SIM)' bash scripts/guarda_prova.sh
+
+# A pasta das solucoes tem de existir: antes, uma pasta errada saia 0 sem testar nada.
+solucoes-existem:
+	@test -n "$(SOLUCOES)" || { echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>"; exit 1; }
+	@test -d "$(SOLUCOES)" || { echo "  A pasta de soluções não existe: $(SOLUCOES)"; echo "  Use: make testar-com-solucao SOLUCOES=<pasta das solucoes>"; exit 1; }
+
+testar-docs: ## (manutencao) sentinela da familia de imagens e das secoes de video
+	@python3 checar_familia.py
+	@bash scripts/testar_guardas.sh
+	@$(MAKE) --no-print-directory conferir-videos
+
+testar-sem-solucao: guarda-prova subir ## (prova publica) etapas reprovam sem nada feito + trilha de referencia + chamados sem solucao + docs
+	@echo "  aguardando os servicos ficarem prontos..."
+	@bash scripts/testar_etapas_reprova.sh
+	@bash scripts/trilha_referencia.sh
+	@bash scripts/testar_cenarios.sh
+	@$(MAKE) --no-print-directory testar-docs
+
+testar-com-solucao: guarda-prova solucoes-existem subir ## (prova privada) trilha de referencia + solucoes aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
+	@bash scripts/trilha_referencia.sh
+	@bash scripts/testar_cenarios.sh "$(SOLUCOES)"
+
+# ---- restaurar-momento: o Airflow reinicia no fim ----
+# Sobrescreve o alvo do liga.mk (copia fiel, que nao se edita). O banco de
+# metadados do Airflow mora no volume do PostgreSQL transacional: ao recriar o
+# volume, o Airflow ficaria ligado a um banco que nao existe mais. Por isso o
+# banco e esperado de pe e o Airflow reinicia depois.
+restaurar-momento: liga-env ## recarrega o momento (APAGA o banco; SIM=1 pula a confirmacao)
+	@if [ "$(SIM)" != "1" ]; then \
+	  echo "  Isto APAGA o banco e recarrega o momento $(MOMENTO)."; \
+	  printf "  Para confirmar, digite SIM: "; read r; \
+	  [ "$$r" = "SIM" ] || { echo "  Cancelado."; exit 1; }; \
+	fi
+	@$(DC) rm -sfv $(LIGA_SERVICO_BANCO) >/dev/null 2>&1 || true
+	@proj='$(LIGA_PROJETO)'; proj=$${proj:-$$(basename "$$PWD")}; \
+	 docker volume rm -f "$${proj}_$(LIGA_VOLUME_BANCO)" >/dev/null
+	@$(DC) up -d $(LIGA_SERVICO_BANCO)
+	@echo "  Momento $(MOMENTO) sera recarregado na subida do banco; aguardando..."
+	@n=0; until $(DC) exec -T $(LIGA_SERVICO_BANCO) pg_isready -q -h 127.0.0.1 -U $(LIGA_DB_USER) -d $(LIGA_DB_NAME); do \
+	  n=$$((n+1)); \
+	  [ $$n -le 90 ] || { echo "  O banco nao subiu em 3 minutos: veja make logs s=postgres_oltp"; exit 1; }; \
+	  sleep 2; \
+	done
+	@if [ -n "$$($(DC) ps -aq airflow)" ]; then \
+	  echo "  Reiniciando o Airflow (o banco dele mora neste volume)..."; \
+	  $(DC) restart airflow || exit 1; \
+	fi
+	@echo "  Pronto."

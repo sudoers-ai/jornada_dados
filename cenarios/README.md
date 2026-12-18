@@ -33,7 +33,7 @@ comando das tarefas da DAG `dbt_run_dag`, e guarda a saída em `chamados/<c>.car
   (o `p2` apaga outro produto, o `p3` edita e cadastra avaliações). Refazer a trilha, apagar à mão
   ou um `--full-refresh` não fecham o chamado. A conferência não usa o Airflow.
 * **A última linha diz o que falta**, em português: é ela que a Jornada mostra.
-* **O repositório não sabe de moedas.** O relógio, o preço das dicas e as moedas são da Jornada.
+* **O repositório não sabe de tokens de conhecimento.** O relógio, o preço das dicas e os tokens de conhecimento são da Jornada.
 * **Sem solução aqui:** o repositório é público. As soluções ficam num lugar privado.
 
 ## Os três do Júnior
@@ -92,5 +92,7 @@ make testar-cenarios            # abre, reprova, pede as 3 dicas e desfaz cada c
 make testar-cenarios s=PASTA    # e roda PASTA/<c>.sh (a solução) e confere que passa
 ```
 
-O teste guarda e devolve o estado do aluno. Sem as soluções, leva cerca de 9 minutos; com elas,
+O teste guarda e devolve o estado do aluno, mas esvazia `chamados/` e `.cenarios/` enquanto roda e faz
+DROP e DELETE nos bancos; por isso só roda com `SIM=1` (no GitHub, o `CI=true` já basta). Uma pasta
+`s=PASTA` que não existe para o teste com erro. Sem as soluções, leva cerca de 9 minutos; com elas,
 cerca de 16: as conferências do Pleno rodam a carga do dbt. Os do Pleno pedem a etapa 4 feita.

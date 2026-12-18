@@ -1,6 +1,6 @@
 # O produto saiu do site e continua no lake
 
-**De:** Bruno, do E-commerce
+**De:** Bruno, do Produto
 
 > Ontem tiramos do site o **Liquidificador Turbo Liga 900W**: o fornecedor recolheu o lote,
 > e o produto foi apagado do cadastro. Hoje cedo ele ainda estava no catálogo do lake, a

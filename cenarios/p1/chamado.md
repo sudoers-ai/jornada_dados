@@ -1,6 +1,6 @@
 # A carga da madrugada falhou
 
-**De:** Sofia, da Controladoria
+**De:** Rafaela, da Controladoria
 
 > O painel de receita por categoria, que o Júlio entregou antes de sair de férias, não
 > mostra nada. O Airflow mandou e-mail: a carga da madrugada, a DAG `dbt_run_dag`,

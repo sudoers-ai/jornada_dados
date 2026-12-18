@@ -25,7 +25,7 @@ Este repositório demonstra o fluxo tradicional **OLTP → CDC → ETL/ELT → D
 * PostgreSQL (3FN) — base transacional
 * PostgreSQL (Star Schema) — DW dimensional
 * Debezium — CDC (captura de alterações)
-* Kafka + Zookeeper — fila/stream
+* Kafka (modo KRaft, sem Zookeeper) — fila/stream
 * Airflow — orquestração de pipelines
 * DBT — transformação de dados
 * Spark — processamento distribuído
@@ -34,55 +34,119 @@ Este repositório demonstra o fluxo tradicional **OLTP → CDC → ETL/ELT → D
 **Geradores de dados (Python):**
 
 * `airflow_dags/liga_sudoers_streaming.py` — cria streaming (data atual), **5%** de fraudes, com novos clientes/pedidos. Roda em laço contínuo.
-* **Carga histórica** (datas retroativas, cerca de **1%** de fraudes) — **já vem pronta**: na primeira subida, o `docker compose up` cria o transacional com 15.271 pedidos e o DW correspondente. Não é preciso rodar nada.
-
-[Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
+* **Carga histórica** (datas retroativas, cerca de **4,7%** de fraudes) — **já vem pronta**: na primeira subida, o `make subir` carrega, do momento da Liga, o transacional com **5.000 pedidos** e o DW correspondente. Não é preciso rodar nada.
 
 ## 📺 Recursos complementares
 
 O curso [do Transacional ao Big Data](https://www.youtube.com/watch?v=ynrL9EMXX5A&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT) acompanha a Jornada inteira em vídeo. O Mapa 02 e o fechamento usam este repositório; a introdução e o Mapa 01 (transacional, dimensional, Apache Hop e dashboards) usam o [`liga_sudoers`](https://github.com/sudoers-ai/liga_sudoers).
 
-**Mapa Engenharia de Dados 02 — Do Transacional ao Big Data (este repositório)**
-- [Aula 01 - Olhando para o presente](https://www.youtube.com/watch?v=eMlWeO_bOyI&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=22)  
-- [Aula 02 - Git New Game](https://www.youtube.com/watch?v=FGNX5V7Ug-8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=23)  
-- [Aula 03 - Iniciando o New Game](https://www.youtube.com/watch?v=3qxYuwKE2FQ&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=24)  
-- [Aula 04 - SQL](https://www.youtube.com/watch?v=zKQw_96fhd8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=25)  
-- [Aula 05 - Ingestão e Processamento](https://www.youtube.com/watch?v=Zf_tqpZoC0w&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=26)  
-- [Aula 06 - Zona Raw](https://www.youtube.com/watch?v=vztJ0ni4oY8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=27)  
-- [Aula 07 - Zonas](https://www.youtube.com/watch?v=MPjxIrXJB6E&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=28)  
-- [Aula 08 - Zonas e Camada Medalhão](https://www.youtube.com/watch?v=U2IR65IFoRo&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=29)  
-- [Aula 09 - Simulando Delta](https://www.youtube.com/watch?v=ErSE1YH3oOk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=30)  
-- [Aula 10 - Delta Lake](https://www.youtube.com/watch?v=BQwbPlHTvFk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=31)  
-- [Aula 11 - Delta e Parquet](https://www.youtube.com/watch?v=oZlhQDpP2o0&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=32)  
-- [Aula 12 - Formatos de Arquivos (Hudi, Delta, Iceberg)](https://www.youtube.com/watch?v=uqm6x2mjJuA&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=33)  
-- [Aula 13 - Fundamentos de Dados](https://www.youtube.com/watch?v=EK2eNzZT6lk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=34)  
-- [Aula 14 - Data Lake vs DW vs Lakehouse](https://www.youtube.com/watch?v=fypYvwFgwNQ&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=35)  
-- [Aula 15 - Ferramentas para Realtime](https://www.youtube.com/watch?v=PHh2s2NsfoQ&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=36)  
-- [Aula 16 - A importância da Durabilidade](https://www.youtube.com/watch?v=SbPvboEf5lE&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=37)  
-- [Aula 17 - Durabilidade: mão na massa](https://www.youtube.com/watch?v=RJDlf1eJiKk&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=38)  
-- [Aula 18 - Streaming](https://www.youtube.com/watch?v=gnHJrsGMIQc&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=39)  
-- [Aula 19 - Entendendo o DBT](https://www.youtube.com/watch?v=8FlTcSvS_gU&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=40)  
-- [Aula 20 - DBT na prática](https://www.youtube.com/watch?v=EOar4HHU7wM&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=41)  
-- [Aula 21 - Introdução ao Airflow](https://www.youtube.com/watch?v=teOaGidr4a8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=42)  
-- [Aula 22 - Airflow na prática](https://www.youtube.com/watch?v=PjfHY-EWuZs&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=43)  
-- [Aula 23 - DataOps](https://www.youtube.com/watch?v=yTZyATYkNj8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=44)  
+<!-- videos:inicio apoio -->
+## 🎬 Cortes de apoio
 
-**Qualidade, Governança e Tendências**
-- [Aula 01 - Qualidade em Dados](https://www.youtube.com/watch?v=FdxxQfWHMeQ&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=45)  
-- [Aula 02 - Governança de Dados](https://www.youtube.com/watch?v=SaSXiymcBUE&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=46)  
-- [Aula 03 - Ferramentas e metodologia para governança](https://www.youtube.com/watch?v=p-1COTAHoS4&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=47)  
-- [Aula 04 - Data Mesh](https://www.youtube.com/watch?v=NbyxUyfEU-w&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=48)  
-- [Aula 05 - Tendências](https://www.youtube.com/watch?v=12IF4meoeu8&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=49)  
+Cortes rápidos sobre engenharia de dados, do armazenamento ao tempo real.
 
-**📖 Artigos**
+**O trabalho do engenheiro de dados**
 
-Para ler com calma, no Medium, ou assistir na playlist
-[A História do Bit](https://www.youtube.com/playlist?list=PLN6BLxkzCZuM) (opcional):
+- [O que REALMENTE fazem os Engenheiros de Dados](https://www.youtube.com/shorts/YoMq30qhiK8)
+- [Engenharia de Dados  Seu Guia Essencial e Diário](https://www.youtube.com/shorts/4WPYA2O6S5M)
+- [Não confunda Data Science com Data Engineering](https://www.youtube.com/shorts/Vi6kzSpgGiU)
 
-- [Um pouco sobre processamento massivo paralelo](https://medium.com/@aquino.vale/um-pouco-sobre-processamento-massivo-paralelo-5111ea82dfce): MapReduce e Spark
-- [O Grão, o Dado e a Máquina](https://medium.com/@aquino.vale/cap%C3%ADtulo-3-o-gr%C3%A3o-o-dado-e-a-m%C3%A1quina-a-nova-cadeia-produtiva-digital-8bac3aab6705): armazenamento e processamento distribuído · [📺 vídeo](https://www.youtube.com/watch?v=G5k9r8bG_yQ&list=PLN6BLxkzCZuM)
-- [Transformando dados em informação](https://medium.com/@aquino.vale/transformando-dados-em-informa%C3%A7%C3%A3o-393c8cb8298d): transformações e campos calculados
-- [Dados e o momento atual](https://medium.com/@aquino.vale/dados-e-o-momento-atual-bd043bff50b0): o data lake e as suas camadas
+**Do transacional ao Big Data**
+
+- [Revolucionando o mundo dos bancos de dados A evolução do modelo relacional](https://www.youtube.com/shorts/fdaLBW1Mcv8)
+- [A evolução dos dados  da operação à informação e a era do Big Data](https://www.youtube.com/shorts/2jGeOC6k08I)
+- [Modelagem Dimensional  Contexto e Evolução dos Dados](https://www.youtube.com/shorts/Pa35qsl8qfw)
+- [A Jornada do Engenheiro de Dados Desvendando a História dos Dados](https://www.youtube.com/shorts/i3xo8Evhtjc)
+
+**Armazenamento e processamento distribuído**
+
+- [Engenharia de Dados  Domine o Armazenamento Distribuído!](https://www.youtube.com/shorts/Mih933R15Qc)
+- [Como Spark Processa Dados  Particionamento é Essencial!](https://www.youtube.com/shorts/0MiaV2wY-gg)
+- [Grandes Dados  O Gargalo da Sua Máquina Explicado](https://www.youtube.com/shorts/fvLcETEyRyE)
+- [Processamento Distribuído  A Nova Locomotiva da Humanidade](https://www.youtube.com/shorts/o0Tqy5DgRT0)
+
+**ETL, ELT e formatos de dado**
+
+- [ETL ou ELT? A escolha certa faz diferença!](https://www.youtube.com/shorts/mx1U1QcI9pk)
+- [Dado não estruturado também tem valor](https://www.youtube.com/shorts/xqwtyWzLCPk)
+
+**Versionamento e dados sintéticos**
+
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs)
+- [Dados sintéticos são o futuro do teste de IA](https://www.youtube.com/shorts/dyS5cCTjBJE)
+
+**Streaming e tempo real**
+
+- [Streaming de Dados](https://www.youtube.com/shorts/4Sd3pMO16Ak)
+- [Tesla, Web II O  Transformando Informação em Tempo Real!](https://www.youtube.com/shorts/vgyOYsLIjG0)
+
+**Nuvem**
+
+- [Cloud  A Revolução Tecnológica para Negócios](https://www.youtube.com/shorts/-9fWGyLAz_I)
+- [Cloud Computing  A Revolução da Infraestrutura como Serviço](https://www.youtube.com/shorts/4_xWeCiYYB0)
+- [Cloud-Hybrid é o novo normal](https://www.youtube.com/shorts/wAEfPiUsmBk)
+
+**Contrato, qualidade e governança de dados**
+
+- [Contrato de Dados  Evite Problemas e Colabore Melhor](https://www.youtube.com/shorts/34VocKcma38)
+- [Qualidade de Dados  Negócio Define, Você Executa!](https://www.youtube.com/shorts/Hg0D4-jEIWA)
+- [Data Mesh não é só uma moda](https://www.youtube.com/shorts/NBCD5AgqPBs)
+<!-- videos:fim apoio -->
+
+<!-- videos:inicio aprofundar -->
+## Para aprofundar
+
+Aulas e artigos mais longos, para quem quer ir além da trilha. Para ler os artigos com calma, no Medium, ou assistir na playlist [A História do Bit](https://www.youtube.com/playlist?list=PLN6BLxkzCZuM) (opcional).
+
+**O curso do Transacional ao Big Data**
+
+- [Aula 01 - do Transacional ao Big Data - Introdução](https://www.youtube.com/watch?v=ynrL9EMXX5A)
+- [Aula 01 -  Mapa Engenharia de Dados 02   Olhando para o presente](https://www.youtube.com/watch?v=eMlWeO_bOyI)
+- [Aula 15 - Fundamento Dados](https://www.youtube.com/watch?v=EK2eNzZT6lk)
+
+**SQL, OLTP e modelagem dimensional**
+
+- [Aula 04 -  SQL](https://www.youtube.com/watch?v=zKQw_96fhd8)
+- [Aula 09 -  OLTP vs OLAP](https://www.youtube.com/watch?v=gELwHl7hJEM)
+- [Aula 05 -  Dimensional](https://www.youtube.com/watch?v=xNRn1fO6GHY)
+- [A importância da modelagem](https://medium.com/@aquino.vale/a-import%C3%A2ncia-da-modelagem-359a7df80d80) — artigo
+
+**Streaming e tempo real**
+
+- [Aula 18 -  Ferramentas para Realtime](https://www.youtube.com/watch?v=PHh2s2NsfoQ)
+- [Jornada Engenheiro de Dados 06 - A importância da Durabilidade](https://www.youtube.com/watch?v=SbPvboEf5lE)
+- [Durabilidade mão na massa](https://www.youtube.com/watch?v=RJDlf1eJiKk)
+
+**DataOps, qualidade, governança e tendências**
+
+- [Aula 21 - DataOps](https://www.youtube.com/watch?v=yTZyATYkNj8)
+- [Aula 01 - Qualidade em Dados](https://www.youtube.com/watch?v=FdxxQfWHMeQ)
+- [Aula 02 - Governança de Dados](https://www.youtube.com/watch?v=SaSXiymcBUE)
+- [Aula 03 - Ferramentas e metodologia para governança](https://www.youtube.com/watch?v=p-1COTAHoS4)
+- [Aula 04 - Data Mesh](https://www.youtube.com/watch?v=NbyxUyfEU-w)
+- [Aula 05 - Tendências](https://www.youtube.com/watch?v=12IF4meoeu8)
+- [Um pouco de governança](https://medium.com/@aquino.vale/um-pouco-de-governan%C3%A7a-dcceb5b874f2) — artigo
+
+**A História do Bit**
+
+- [Capítulo 03: O Grão, o Dado e a Máquina — A Nova Cadeia Produtiva Digital](https://www.youtube.com/watch?v=G5k9r8bG_yQ)
+- [Capítulo 3: O Grão, o Dado e a Máquina — A Nova Cadeia Produtiva Digital](https://medium.com/@aquino.vale/cap%C3%ADtulo-3-o-gr%C3%A3o-o-dado-e-a-m%C3%A1quina-a-nova-cadeia-produtiva-digital-8bac3aab6705) — artigo
+- [Capítulo 4 — A Forma do Conhecimento: Da Tábua de Argila ao Data Vault](https://medium.com/@aquino.vale/cap%C3%ADtulo-4-a-forma-do-conhecimento-da-t%C3%A1bua-de-argila-ao-data-vault-7ab29ea18c50) — artigo
+- [Capítulo 05 — A Indústria da Transformação: Do Petróleo ao SQL](https://medium.com/@aquino.vale/cap%C3%ADtulo-05-a-ind%C3%BAstria-da-transforma%C3%A7%C3%A3o-do-petr%C3%B3leo-ao-sql-fce91374c7b0) — artigo
+
+**Engenharia de dados no dia a dia**
+
+- [Engenharia de Dados e sua importância nos dias atuais](https://medium.com/@aquino.vale/engenharia-de-dados-e-sua-import%C3%A2ncia-nos-dias-atuais-8a614d8c9302) — artigo
+
+**Nuvem e novas origens de dado**
+
+- [A Revolução da Cloud e a Evolução Humana: Um Paralelo Inesperado](https://medium.com/@aquino.vale/a-revolu%C3%A7%C3%A3o-da-cloud-e-a-evolu%C3%A7%C3%A3o-humana-um-paralelo-inesperado-1bb4329a1f5e) — artigo
+- [NoSQL na Era da Informação](https://medium.com/@aquino.vale/nosql-na-era-da-informa%C3%A7%C3%A3o-302c6ac9903f) — artigo
+
+🇬🇧 Desafio Bilíngue: leia este artigo em inglês e converse sobre ele com o Cogno, em inglês, para ganhar a insígnia Bilíngue.
+
+- [Data and a little context](https://medium.com/@aquino.vale/data-and-a-little-context-f581d3f12589)
+<!-- videos:fim aprofundar -->
 
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
 
@@ -156,11 +220,10 @@ Para garantir que você não se perca durante o desafio, preparamos materiais de
 
 ## ✅ Pré-requisitos (checklist rápido)
 
-* [ ] **Python 3.x** instalado
 * [ ] **Docker** e **Docker Compose** instalados
 * [ ] **make** instalado (para os atalhos `make status` e `make conferir`)
-* [ ] Bibliotecas Python: `psycopg2`, `Faker`
-* [ ] Portas livres: **9000** e **9001** (MinIO), **8080** (Airflow), **5432** e **5433** (PostgreSQL), **8083** (Debezium), **9092** (Kafka), **2181** (Zookeeper), **7077**, **8081** e **8085** (Spark)
+* [ ] **Memória e disco:** cerca de **8 GB de RAM** livres e **15 GB de disco** (são vários serviços e as imagens da família)
+* [ ] Portas livres: **9000** e **9001** (MinIO), **8080** (Airflow), **5432** e **5433** (PostgreSQL), **8083** (Debezium), **9092** (Kafka), **7077**, **8081** e **8085** (Spark)
 
 **Passo a passo de instalação, do zero:**
 
@@ -184,6 +247,15 @@ Os dois têm que responder com um número de versão.
 
 ---
 
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Aula 03 -  Rodando Docker](https://www.youtube.com/watch?v=JjW6LEd0ExM)
+- [Aula 03 -  Iniciando New game](https://www.youtube.com/watch?v=3qxYuwKE2FQ)
+- [Aula 02 -  Git New Game](https://www.youtube.com/watch?v=FGNX5V7Ug-8)
+- [Data Modeling 01 - Introdução ao ambiente](https://www.youtube.com/watch?v=Kc-mmy8eMcA)
+<!-- videos:fim -->
+
 ## ▶️ Como executar (primeiros passos em 10 minutos)
 
 **Antes de subir**, confira o Docker, as portas e a memória:
@@ -192,25 +264,29 @@ Os dois têm que responder com um número de versão.
 make verificar
 ```
 
-**Primeira execução (build completo):**
+**Instale as ferramentas da Jornada** (baixa as imagens prontas da família; só na primeira vez):
 
 ```bash
-docker compose up --build
+make instalar
 ```
 
-**Executar novamente (sem rebuild):**
+**Suba tudo** (liga tudo e carrega os dados do momento da Liga):
 
 ```bash
-docker compose up 
+make subir
 ```
 
 **Parar tudo:**
 
 ```bash
-docker compose stop
+make parar
 ```
 
-> **Validação rápida:** quando o `docker compose ps` mostrar os 8 serviços como `Up`, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
+> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos e rode `make atualizar`.
+
+> Já tinha este curso de antes? Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga, e o que você fez na base antiga não é reaproveitado. O volume antigo fica sem uso até você rodar `make limpar`, que apaga os dois.
+
+> **Validação rápida:** quando o `docker compose ps` mostrar os 7 serviços como `Up`, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
 
 ### 🧭 Onde eu parei? Fiz certo?
 
@@ -219,7 +295,7 @@ Dois atalhos respondem a essas perguntas olhando o **estado** do ambiente
 digitou. Eles só leem: não alteram nada.
 
 ```bash
-make status          # os 8 serviços e o que já foi feito em cada etapa
+make status          # os 7 serviços e o que já foi feito em cada etapa
 make conferir e=2    # o detalhe de uma etapa, item por item
 ```
 
@@ -340,7 +416,7 @@ prova: grava eventos novos, muda a origem ou manda lotes de teste, e roda o que 
 
 > Quem é da Liga Sudoers (Os escolhidos) abre os chamados pela **Jornada**, na tela
 > **Meu trabalho**. Lá o chamado tem relógio, cada dica mostra o preço antes de abrir e
-> cada chamado resolvido vale 🪙 moedas da Liga.
+> cada chamado resolvido vale tokens de conhecimento da Liga.
 
 Para quem mantém o repositório: [como os chamados são feitos](./cenarios/README.md).
 
