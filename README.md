@@ -96,7 +96,7 @@ Cortes rápidos sobre engenharia de dados, do armazenamento ao tempo real.
 <!-- videos:inicio aprofundar -->
 ## Para aprofundar
 
-Aulas e artigos mais longos, para quem quer ir além da trilha.
+Aulas e artigos mais longos, para quem quer ir além da trilha. Para ler os artigos com calma, no Medium, ou assistir na playlist [A História do Bit](https://www.youtube.com/playlist?list=PLN6BLxkzCZuM) (opcional).
 
 **O curso do Transacional ao Big Data**
 
