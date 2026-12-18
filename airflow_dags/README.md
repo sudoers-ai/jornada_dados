@@ -11,8 +11,7 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
   * 1 ambiente PostgreSQL com modelagem transacional, usando 3 forma normal (3FN)
   * 1 ambiente PostgreSQL com modelagem dimensional. usando star schema. 
   * 1 ambiente com Debezium para CDC.
-  * 1 ambiente com Kafka para Streaming.
-  * 1 ambiente com Zookeeper para apoio aos serviços.
+  * 1 ambiente com Kafka (modo KRaft, sem Zookeeper) para Streaming.
   * 1 ambiente com Airflow para orquestração de pipelines.
   * 1 ambiente com DBT para Transformação de dados.
   * 1 ambiente com Spark para processamento distribuído.

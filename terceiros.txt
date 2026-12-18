@@ -16,3 +16,5 @@ redis
 neo4j
 cassandra
 clickhouse/clickhouse-server
+# excecao declarada 2027.1 do jornada_dados: Spark fica no 3.5.3 (candidato a 2027.2)
+bitnamilegacy/spark

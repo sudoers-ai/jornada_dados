@@ -112,7 +112,7 @@ case "$e" in
   titulo "Ambiente (README.md)"
   fora=""
   for s in $SERVICOS; do no_ar "$s" || fora="$fora $s"; done
-  if [ -z "$fora" ]; then passou "os 8 serviços estão no ar"
+  if [ -z "$fora" ]; then passou "os 7 serviços estão no ar"
   else falhou "serviço(s) fora do ar:$fora (make subir; o motivo aparece em make logs s=NOME)"; fi
 
   n=$(oltp "SELECT count(*) FROM pedidos")

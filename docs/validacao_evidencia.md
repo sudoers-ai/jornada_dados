@@ -28,7 +28,7 @@ conferidas por você, com os passos abaixo.
 ## 1) Serviços no ar
 
 * **Comando:** `docker compose ps`
-* **Evidência:** todos os 8 serviços como `Up`.
+* **Evidência:** todos os 7 serviços como `Up`.
 * **Dica:** se algo reinicia, rode `docker compose logs -f <serviço>`.
 
 ## 2) MinIO acessível

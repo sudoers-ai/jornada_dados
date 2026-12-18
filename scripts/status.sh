@@ -23,9 +23,9 @@ done
 if [ "$no_ar_n" = 0 ]; then
   echo -e "  ${N}serviços${F}  ${C}nenhum no ar${F} (make subir)"; echo; exit 0
 fi
-echo -e "  ${N}serviços${F}  $no_ar_n de 8 no ar"
+echo -e "  ${N}serviços${F}  $no_ar_n de 7 no ar"
 echo -e "  $linha"
-[ "$no_ar_n" -lt 8 ] && echo -e "  ${C}● verde: no ar   ● vermelho: parado   ○ não criado   (make subir; motivo em make logs s=NOME)${F}"
+[ "$no_ar_n" -lt 7 ] && echo -e "  ${C}● verde: no ar   ● vermelho: parado   ○ não criado   (make subir; motivo em make logs s=NOME)${F}"
 echo
 
 # as etapas dependem destes tres: sem eles nao ha o que mostrar

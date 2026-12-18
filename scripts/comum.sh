@@ -6,8 +6,8 @@
 # instaladas na sua maquina.
 V="\033[92m"; A="\033[93m"; R="\033[91m"; C="\033[90m"; N="\033[1m"; F="\033[0m"
 
-# os 8 servicos do docker-compose.yml, na ordem em que a trilha os usa
-SERVICOS="postgres_oltp postgres_olap minio spark zookeeper kafka debezium airflow"
+# os 7 servicos do docker-compose.yml, na ordem em que a trilha os usa
+SERVICOS="postgres_oltp postgres_olap minio spark kafka debezium airflow"
 
 ok()    { echo -e "  ${V}✅${F} $*"; }
 aviso() { echo -e "  ${A}⚠️ ${F} $*"; }
@@ -81,10 +81,10 @@ conector() {
   esac
 }
 
-topico() { dex kafka kafka-topics --bootstrap-server kafka:9092 --list | grep -qx "$1"; }
+topico() { dex kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list | grep -qx "$1"; }
 
 # total de mensagens ja publicadas num topico (soma das particoes)
 mensagens() {
-  dex kafka kafka-run-class kafka.tools.GetOffsetShell --bootstrap-server kafka:9092 --topic "$1" \
+  dex kafka /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server kafka:9092 --topic "$1" \
     | awk -F: '{s += $3} END {print s + 0}'
 }

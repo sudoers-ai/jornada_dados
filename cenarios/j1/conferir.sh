@@ -7,7 +7,7 @@ if [ "$e" = RUNNING ]; then
   # depois de voltar, o conector leva de alguns segundos a 1 minuto para ler o slot
   chegou=""
   for tentativa in 1 2 3 4; do
-    if LIMITE=40 dex kafka kafka-console-consumer --bootstrap-server kafka:9092 --topic liga_sudoers.public.pessoas \
+    if LIMITE=40 dex kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic liga_sudoers.public.pessoas \
          --from-beginning --timeout-ms 12000 | grep -q "Cliente Nova $marca"; then chegou=sim; break; fi
     [ "$tentativa" = 1 ] && echo "  (esperando a cliente nova chegar ao Kafka: até 1 minuto)"
   done

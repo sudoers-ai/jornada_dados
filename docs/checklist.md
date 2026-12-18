@@ -12,7 +12,7 @@
 ### 2) Subir a stack
 
 * [ ] `docker compose up --build` finalizado sem erros
-* [ ] `docker compose ps` mostra os serviços como `Up` (ou `make status`: 8 de 8 no ar)
+* [ ] `docker compose ps` mostra os serviços como `Up` (ou `make status`: 7 de 7 no ar)
 * [ ] Consigo abrir `http://localhost:9000` (UI MinIO)
 
 ### 3) MinIO básico

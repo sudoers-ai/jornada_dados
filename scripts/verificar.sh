@@ -67,9 +67,7 @@ conferir_porta 9000 "MinIO"                   minio
 conferir_porta 9001 "console do MinIO"        minio
 conferir_porta 7077 "Spark"                   spark
 conferir_porta 8081 "tela do Spark"           spark
-conferir_porta 8085 "Spark"                   spark
-conferir_porta 2181 "ZooKeeper"               zookeeper
-conferir_porta 9092 "Kafka"                   kafka
+conferir_porta 8085 "Spark"                   sparkconferir_porta 9092 "Kafka"                   kafka
 conferir_porta 8083 "Debezium"                debezium
 conferir_porta 8080 "Airflow"                 airflow
 
@@ -80,7 +78,7 @@ else aviso "não achei psycopg2 e Faker no Python. Só o streaming usa: veja doc
 
 mem_gb=$(( $(docker info --format '{{.MemTotal}}' 2>/dev/null || echo 0) / 1024 / 1024 / 1024 ))
 if [ "$mem_gb" -ge 8 ]; then ok "memória disponível para o Docker: ${mem_gb} GB"
-elif [ "$mem_gb" -ge 6 ]; then aviso "memória disponível para o Docker: ${mem_gb} GB. Feche o que não estiver usando: são 8 serviços."
+elif [ "$mem_gb" -ge 6 ]; then aviso "memória disponível para o Docker: ${mem_gb} GB. Feche o que não estiver usando: são 7 serviços."
 else aviso "memória para o Docker abaixo de 6 GB. A stack pode não subir inteira: aumente em Docker Desktop > Settings > Resources."; fi
 
 echo

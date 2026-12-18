@@ -229,18 +229,18 @@ make status
 
 O `make verificar` confere as portas e a memória: se ele mostrar um ❌, resolva antes
 de subir. A primeira vez baixa as imagens (alguns GB): pode levar vários minutos. O
-`make status` tem que mostrar os 8 serviços no ar:
+`make status` tem que mostrar os 7 serviços no ar:
 
 ```text
-  serviços  8 de 8 no ar
-   ● postgres_oltp  ● postgres_olap  ● minio  ● spark  ● zookeeper  ● kafka  ● debezium  ● airflow
+  serviços  7 de 7 no ar
+   ● postgres_oltp  ● postgres_olap  ● minio  ● spark  ● kafka  ● debezium  ● airflow
 ```
 
 Pronto. Volte ao [README principal](../README.md)
 e siga a partir do **Modo Terminal — MinIO**. Ao fim de cada etapa,
 `make conferir e=N` diz se ela ficou certa.
 
-> **Memória.** Com os 8 serviços no ar e parados, os containers ocupam cerca
+> **Memória.** Com os 7 serviços no ar e parados, os containers ocupam cerca
 > de 3 GB, e o `spark-sql` e o `dbt` pedem mais enquanto rodam. Por padrão o
 > WSL2 pode usar até metade da memória do computador: numa máquina com 8 GB
 > fica apertado. Feche o que não estiver usando (navegador com muitas abas,

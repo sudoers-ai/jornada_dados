@@ -11,8 +11,7 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
   * 1 ambiente PostgreSQL com modelagem transacional, usando 3 forma normal (3FN)
   * 1 ambiente PostgreSQL com modelagem dimensional. usando star schema. 
   * 1 ambiente com Debezium para CDC.
-  * 1 ambiente com Kafka para Streaming.
-  * 1 ambiente com Zookeeper para apoio aos serviços.
+  * 1 ambiente com Kafka (modo KRaft, sem Zookeeper) para Streaming.
   * 1 ambiente com Airflow para orquestração de pipelines.
   * 1 ambiente com DBT para Transformação de dados.
   * 1 ambiente com Spark para processamento distribuído.
@@ -93,7 +92,7 @@ curl -s http://debezium:8083/connectors/postgres-connector-pessoas/status
 
 ### Visualizando os tópicos criados
 ```bash
-kafka-topics.sh --bootstrap-server kafka:9092 --list
+docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
 ```
 
 ## 📌 Melhor Estratégia para Ingestão do CDC no Data Lake
@@ -142,7 +141,7 @@ curl -s http://debezium:8083/connectors/minio-sink-connector/status
 Podemos inspecionar as mensagens em tempo real no tópico `liga_sudoers.public.pessoas` usando o `kafka-console-consumer`. Isso nos permite ver exatamente o JSON de CDC gerado pelo Debezium, com os dados da tabela pessoas.
 
 ```bash
-docker exec -it kafka /bin/kafka-console-consumer --bootstrap-server kafka:9092 --topic liga_sudoers.public.pessoas --from-beginning
+docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic liga_sudoers.public.pessoas --from-beginning
 ```
 
 

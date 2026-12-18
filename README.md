@@ -25,7 +25,7 @@ Este repositório demonstra o fluxo tradicional **OLTP → CDC → ETL/ELT → D
 * PostgreSQL (3FN) — base transacional
 * PostgreSQL (Star Schema) — DW dimensional
 * Debezium — CDC (captura de alterações)
-* Kafka + Zookeeper — fila/stream
+* Kafka (modo KRaft, sem Zookeeper) — fila/stream
 * Airflow — orquestração de pipelines
 * DBT — transformação de dados
 * Spark — processamento distribuído
@@ -159,7 +159,7 @@ Para garantir que você não se perca durante o desafio, preparamos materiais de
 * [ ] **Docker** e **Docker Compose** instalados
 * [ ] **make** instalado (para os atalhos `make status` e `make conferir`)
 * [ ] **Memória e disco:** cerca de **8 GB de RAM** livres e **15 GB de disco** (são vários serviços e as imagens da família)
-* [ ] Portas livres: **9000** e **9001** (MinIO), **8080** (Airflow), **5432** e **5433** (PostgreSQL), **8083** (Debezium), **9092** (Kafka), **2181** (Zookeeper), **7077**, **8081** e **8085** (Spark)
+* [ ] Portas livres: **9000** e **9001** (MinIO), **8080** (Airflow), **5432** e **5433** (PostgreSQL), **8083** (Debezium), **9092** (Kafka), **7077**, **8081** e **8085** (Spark)
 
 **Passo a passo de instalação, do zero:**
 
@@ -211,7 +211,7 @@ make parar
 
 > Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos e rode `make atualizar`.
 
-> **Validação rápida:** quando o `docker compose ps` mostrar os 8 serviços como `Up`, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
+> **Validação rápida:** quando o `docker compose ps` mostrar os 7 serviços como `Up`, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
 
 ### 🧭 Onde eu parei? Fiz certo?
 
@@ -220,7 +220,7 @@ Dois atalhos respondem a essas perguntas olhando o **estado** do ambiente
 digitou. Eles só leem: não alteram nada.
 
 ```bash
-make status          # os 8 serviços e o que já foi feito em cada etapa
+make status          # os 7 serviços e o que já foi feito em cada etapa
 make conferir e=2    # o detalhe de uma etapa, item por item
 ```
 
