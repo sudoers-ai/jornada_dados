@@ -8,8 +8,12 @@ olap "CREATE SCHEMA IF NOT EXISTS chamados;
         ('6gy', 'Grande São Paulo', 'SP'),
         ('75c', 'Grande Rio', 'RJ'),
         ('7h2', 'Grande Belo Horizonte', 'MG'),
-        ('7h6', 'Interior do Espírito Santo', 'ES'),
-        ('6v2', 'Norte de Mato Grosso', 'MT'),
-        ('6m3', 'Exterior (litoral do Peru)', 'EX');" >/dev/null \
+        ('7js', 'Salvador e região', 'BA'),
+        ('6fe', 'Porto Alegre e região', 'RS'),
+        ('7nx', 'Recife e região', 'PE'),
+        ('7pk', 'Fortaleza e região', 'CE'),
+        ('6vj', 'Distrito Federal', 'DF'),
+        ('6gk', 'Curitiba e região', 'PR'),
+        ('6xm', 'Manaus e região', 'AM');" >/dev/null \
   || recusa "Não consegui criar a tabela de regiões no DW (postgres_olap)."
 sql_dw chamados/j3.sql >/dev/null || recusa "Não consegui criar a view chamados.pedidos_por_uf."

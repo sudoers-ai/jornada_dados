@@ -53,7 +53,7 @@ conferidas por você, com os passos abaixo.
 ## 5) Dados históricos carregados
 
 * **Comando:** `make conferir e=0`
-* **Evidência:** ✅ no transacional (`15271 pedidos carregados`, antes de rodar o streaming) e no DW (linhas na `fato_pedidos`).
+* **Evidência:** ✅ no transacional (`5000 pedidos carregados`, antes de rodar o streaming) e no DW (linhas na `fato_pedidos`).
 * **Dica:** a carga acontece só na **primeira** subida, quando os volumes ainda não existem.
 
 ## 6) CDC funcionando

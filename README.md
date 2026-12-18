@@ -34,7 +34,7 @@ Este repositório demonstra o fluxo tradicional **OLTP → CDC → ETL/ELT → D
 **Geradores de dados (Python):**
 
 * `airflow_dags/liga_sudoers_streaming.py` — cria streaming (data atual), **5%** de fraudes, com novos clientes/pedidos. Roda em laço contínuo.
-* **Carga histórica** (datas retroativas, cerca de **1%** de fraudes) — **já vem pronta**: na primeira subida, o `docker compose up` cria o transacional com 15.271 pedidos e o DW correspondente. Não é preciso rodar nada.
+* **Carga histórica** (datas retroativas, cerca de **4,7%** de fraudes) — **já vem pronta**: na primeira subida, o `make subir` carrega, do momento da Liga, o transacional com **5.000 pedidos** e o DW correspondente. Não é preciso rodar nada.
 
 [Vídeo Explicativo](https://youtu.be/Kc-mmy8eMcA)
 
@@ -156,10 +156,9 @@ Para garantir que você não se perca durante o desafio, preparamos materiais de
 
 ## ✅ Pré-requisitos (checklist rápido)
 
-* [ ] **Python 3.x** instalado
 * [ ] **Docker** e **Docker Compose** instalados
 * [ ] **make** instalado (para os atalhos `make status` e `make conferir`)
-* [ ] Bibliotecas Python: `psycopg2`, `Faker`
+* [ ] **Memória e disco:** cerca de **8 GB de RAM** livres e **15 GB de disco** (são vários serviços e as imagens da família)
 * [ ] Portas livres: **9000** e **9001** (MinIO), **8080** (Airflow), **5432** e **5433** (PostgreSQL), **8083** (Debezium), **9092** (Kafka), **2181** (Zookeeper), **7077**, **8081** e **8085** (Spark)
 
 **Passo a passo de instalação, do zero:**
@@ -192,23 +191,25 @@ Os dois têm que responder com um número de versão.
 make verificar
 ```
 
-**Primeira execução (build completo):**
+**Instale as ferramentas da Jornada** (baixa as imagens prontas da família; só na primeira vez):
 
 ```bash
-docker compose up --build
+make instalar
 ```
 
-**Executar novamente (sem rebuild):**
+**Suba tudo** (liga tudo e carrega os dados do momento da Liga):
 
 ```bash
-docker compose up 
+make subir
 ```
 
 **Parar tudo:**
 
 ```bash
-docker compose stop
+make parar
 ```
+
+> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos e rode `make atualizar`.
 
 > **Validação rápida:** quando o `docker compose ps` mostrar os 8 serviços como `Up`, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
 

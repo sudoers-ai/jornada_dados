@@ -1,6 +1,6 @@
 # Refaça só os três dias que vieram errados
 
-**De:** Fernanda, do Financeiro
+**De:** Rafaela, da Controladoria
 
 > O fechamento de janeiro não bate. A tabela de vendas por dia, a `chamados.vendas_dia`,
 > mostra três dias seguidos com o valor muito acima do sistema de pedidos. O time da origem

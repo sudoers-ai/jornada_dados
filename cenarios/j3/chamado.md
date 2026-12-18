@@ -1,6 +1,6 @@
 # Quantos pedidos vieram de fora da nossa área?
 
-**De:** Eduardo, da Diretoria Comercial
+**De:** Teresa, diretora de Operações
 
 > Atendemos SP, MG e RJ, mas estão chegando pedidos de longe, e o frete come a
 > margem. Pedi um painel de pedidos por estado, a view `chamados.pedidos_por_uf`,

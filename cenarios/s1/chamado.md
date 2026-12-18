@@ -1,6 +1,6 @@
 # O mesmo cliente aparece com dois telefones
 
-**De:** Patrícia, do Atendimento
+**De:** Clara, de CRM
 
 > A equipe liga para os clientes pela tabela `chamados.contatos`, no Spark. Ela mostra o
 > mesmo cliente com dois, às vezes três telefones, e ninguém sabe qual é o certo. E quem

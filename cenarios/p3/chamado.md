@@ -1,12 +1,12 @@
 # O dbt refaz tudo toda noite
 
-**De:** Rafael, da Plataforma de Dados
+**De:** Mariana, da Plataforma de Dados
 
 > Desde que o Júlio colocou as avaliações dos clientes no lake, a tarefa `dbt_bronze` da
 > DAG só cresce. Olhei o histórico da `bronze.avaliacoes`: toda noite ela é reescrita
 > inteira, com todas as avaliações desde sempre, e por dia chegam só algumas dezenas de
 > avaliações novas ou editadas (o app deixa o cliente mudar a nota e avaliar de novo).
-> Hoje são 27 mil; no fim do ano serão milhões. A carga pode trazer só o que mudou?
+> Hoje são 9 mil; no fim do ano serão milhões. A carga pode trazer só o que mudou?
 
 **Está resolvido quando:** a carga do bronze, como a DAG roda, processa só as avaliações novas e as editadas, e a `bronze.avaliacoes` continua igual ao cadastro: o mesmo total, uma linha por avaliação, com a nota de hoje.
 

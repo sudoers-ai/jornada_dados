@@ -1,6 +1,6 @@
 # O painel de clientes novos está parado desde ontem
 
-**De:** Carla, do BI
+**De:** Bianca, de Dados & BI
 
 > O painel de clientes novos não mostra ninguém desde ontem à tarde. Foi quando o
 > Júlio fez uma manutenção no banco e mexeu no conector do Debezium "para não dar
