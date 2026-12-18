@@ -9,3 +9,6 @@ __pycache__/
 
 # trava local da versao da familia/momento (liga.mk)
 .liga.lock
+
+# .env gerado pelo make liga-env (FAMILIA/MOMENTO para o docker compose cru)
+.env
