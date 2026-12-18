@@ -21,7 +21,7 @@ ajuda:  ## mostra esta ajuda
 	  | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[1m%-10s\033[0m %s\n", $$1, $$2}'
 	@echo ""
 	@echo "  Etapas do make conferir: 0 ambiente, 1 quickstart, 2 delta_lake,"
-	@echo "  3 debezium, 4 dbt, 5 airflow"
+	@echo "  3 debezium, 4 dbt, 5 airflow, 6 formatos, 7 plataforma"
 	@echo "  Chamados do dia a dia (depois da trilha): make cenarios"
 	@echo ""
 
@@ -51,7 +51,7 @@ status:      ## mostra os servicos e o que ja foi feito em cada etapa
 conferir:    ## confere uma etapa (make conferir e=2) ou um chamado (make conferir c=j1)
 	@if [ -n "$(c)" ]; then bash scripts/cenario.sh conferir "$(c)"; \
 	 elif [ -n "$(e)" ]; then bash scripts/conferir.sh "$(e)"; \
-	 else echo "uso: make conferir e=0   (a etapa: 0 ambiente, 1 quickstart, 2 delta_lake, 3 debezium, 4 dbt, 5 airflow)"; \
+	 else echo "uso: make conferir e=0   (a etapa: 0 ambiente, 1 quickstart, 2 delta_lake, 3 debezium, 4 dbt, 5 airflow, 6 formatos, 7 plataforma)"; \
 	      echo "     make conferir c=j1  (um chamado do dia a dia: make cenarios lista todos)"; exit 1; fi
 
 logs:        ## mostra o log de um servico (make logs s=debezium)

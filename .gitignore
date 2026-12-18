@@ -3,6 +3,9 @@
 chamados/
 dbt_project/models/*/chamados/
 
+# etapa 7: o desenho que o aluno entrega (o modelo, desenho.modelo.md, fica no repo)
+plataforma/desenho.md
+
 # Python
 __pycache__/
 *.pyc
