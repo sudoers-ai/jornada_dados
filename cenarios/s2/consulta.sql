@@ -1,5 +1,5 @@
 -- ==========================================================================
--- Chamado s2: o fechamento de janeiro (Financeiro)
+-- Chamado s2: o fechamento de agosto (Financeiro)
 --
 -- Esta e a carga da noite: ela refaz a chamados.vendas_dia INTEIRA a partir
 -- da origem. Como esta, regrava todos os dias, e os outros dias nao podem ser

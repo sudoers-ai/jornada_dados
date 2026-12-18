@@ -12,7 +12,7 @@ s2_n=$(cat "$ESTADO/s2.ajustes" 2>/dev/null || echo 0)
 echo $((s2_n + 1)) > "$ESTADO/s2.ajustes"
 
 # 1. um ajuste da origem num dos tres dias (um item novo), e o chamados/s2.sql roda de novo
-s2_dia=$(printf '2025-01-%02d' $(( 10#${s2_d1##*-} + RANDOM % 3 )))
+s2_dia=$(printf '2026-08-%02d' $(( 10#${s2_d1##*-} + RANDOM % 3 )))
 s2_valor="$((RANDOM % 900 + 50)).$(printf %02d $((RANDOM % 100)))"
 s2_arq=$(mktemp); s2_err=$(mktemp)
 { printf 'INSERT INTO chamados.vendas_itens VALUES (%s, 0, DATE%s, 1, %s);\nSELECT "S2#A";\n' "$((900001 + s2_n))" "'$s2_dia'" "$s2_valor"

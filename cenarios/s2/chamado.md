@@ -2,7 +2,7 @@
 
 **De:** Rafaela, da Controladoria
 
-> O fechamento de janeiro não bate. A tabela de vendas por dia, a `chamados.vendas_dia`,
+> O fechamento de agosto não bate. A tabela de vendas por dia, a `chamados.vendas_dia`,
 > mostra três dias seguidos com o valor muito acima do sistema de pedidos. O time da origem
 > disse que a carga desses dias leu tudo em dobro e já corrigiu a origem, a
 > `chamados.vendas_itens`, mas não soube dizer quais dias. Os outros dias já foram conferidos
