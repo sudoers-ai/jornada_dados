@@ -69,6 +69,10 @@
 * [ ] `make cenario c=p1` (depois da etapa 4) e `make conferir c=p1`: **Chamado p1 resolvido**
 * [ ] `make conferir c=p2`: resolvido
 * [ ] `make conferir c=p3`: resolvido
+* [ ] `make cenarios` lista os chamados do Sênior
+* [ ] `make cenario c=s1` e `make conferir c=s1`: **Chamado s1 resolvido**
+* [ ] `make conferir c=s2`: resolvido
+* [ ] `make conferir c=s3`: resolvido
 
 ### 11) Formatos de arquivo — etapa 6 (conta para a nota)
 
