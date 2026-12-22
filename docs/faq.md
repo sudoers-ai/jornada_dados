@@ -40,8 +40,9 @@
 **7) “Não acho os pedidos fora do padrão.”**
 
 * Nenhuma tabela marca a fraude: você aplica a regra com SQL (geohash fora de SP/MG/RJ, ou dispositivo diferente do habitual do cliente).
-* Compare com o dispositivo **mais usado** pelo cliente. Comparando só com o pedido anterior, a volta ao aparelho de sempre também aparece, e a conta dobra.
-* A base que já vem carregada tem cerca de 1% de pedidos assim. Para gerar mais, rode o streaming (cerca de 5%).
+* Compare com o dispositivo **mais usado** pelo cliente. Comparando só com o pedido anterior, a volta ao aparelho de sempre também aparece, e a conta sobe (na base carregada, de 3,5% para 5,0%).
+* Na base que já vem carregada (`id_pedido` até 5000; filtre antes de achar o aparelho mais usado): pela localização, **0,9%** dos pedidos; pelo aparelho, **3,5%**; um ou outro, **4,4%**.
+* Os pedidos do streaming são os de `id_pedido` acima de 5000. O gerador sorteia 5% deles para fugir do padrão, metade no aparelho e metade na localização: pela localização você acha perto de 2,5%. A regra do aparelho não serve ali: o streaming grava `Samsung` e `Iphone`, nomes que a base não usa, e quase todo pedido novo de cliente da base sai como diferente.
 
 **8) “Containers reiniciam em loop.”**
 

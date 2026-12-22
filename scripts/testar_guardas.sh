@@ -248,6 +248,18 @@ rm -f "$at/chamadas"
 mka atualizar >/dev/null && [ "$(cat "$at/.liga.lock")" != "$trava" ] && grep -q '^volume rm' "$at/chamadas" \
   && ok "sem chamado aberto o atualizar segue" || fal "atualizar sem chamado aberto deveria trocar a versao e recarregar"
 
+# --- 12. taxa de fraude: cada lugar diz qual regra mediu. Valores da base que vem
+#         carregada (5.000 pedidos, momento v1-padrao-2026-09)
+for f in README.md docs/faq.md docs/checklist.md docs/validacao_evidencia.md; do
+  t=$(tr -d '*' < "$f")
+  grep -qiE 'localiza[^;|]{0,60}0,9%' <<< "$t" && grep -qiE '(aparelho|device)[^;|]{0,60}3,5%' <<< "$t" \
+    && grep -qiE '(um|uma) ou outr[ao][^;|]{0,20}4,4%' <<< "$t" \
+    && ok "$f: a taxa de fraude diz a regra" || fal "$f: diga a regra junto do valor (localizacao 0,9%, aparelho 3,5%, um ou outro 4,4%)"
+  solto=$(grep -nE '(^|[^,0-9])1% (hist|de pedidos)|~1%|5% streaming|~5% \(streaming|a conta dobra' <<< "$t"
+          grep -nF '4,7%' <<< "$t" | grep -vF 'rótulo')
+  [ -z "$solto" ] && ok "$f: sem numero solto de fraude" || fal "$f: numero sem a regra que o mediu: $(cut -d: -f1 <<< "$solto" | tr '\n' ' ')(linhas)"
+done
+
 echo
 [ "$falhas" -eq 0 ] || { echo "  testar_guardas: REPROVADO ($falhas)"; exit 1; }
 echo "  testar_guardas: aprovado"

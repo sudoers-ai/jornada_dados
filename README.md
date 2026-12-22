@@ -33,8 +33,8 @@ Este repositório demonstra o fluxo tradicional **OLTP → CDC → ETL/ELT → D
 
 **Geradores de dados (Python):**
 
-* `airflow_dags/liga_sudoers_streaming.py` — cria streaming (data atual), **5%** de fraudes, com novos clientes/pedidos. Roda em laço contínuo.
-* **Carga histórica** (datas retroativas, cerca de **4,7%** de fraudes) — **já vem pronta**: na primeira subida, o `make subir` carrega, do momento da Liga, o transacional com **5.000 pedidos** e o DW correspondente. Não é preciso rodar nada.
+* `airflow_dags/liga_sudoers_streaming.py` — cria streaming (data atual), com novos clientes/pedidos; o gerador sorteia **5%** dos pedidos para fraude (metade troca o aparelho, metade a localização). Roda em laço contínuo.
+* **Carga histórica** (datas retroativas) — **já vem pronta**: na primeira subida, o `make subir` carrega, do momento da Liga, o transacional com **5.000 pedidos** e o DW correspondente. Não é preciso rodar nada. Nesses pedidos, a regra de localização (geohash fora de SP/MG/RJ) acha **0,9%**, a de aparelho (diferente do mais usado pelo cliente) **3,5%**, e um ou outro **4,4%**. O gerador marcou **4,7%** como fraude: esse rótulo conta também contas que dividem o mesmo aparelho, e não vem neste banco.
 
 ## 📺 Recursos complementares
 

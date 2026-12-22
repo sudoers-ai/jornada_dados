@@ -83,4 +83,5 @@ Nenhuma tabela marca a fraude: a evidência é a sua consulta e o que ela devolv
 
 * **Geohash:** pedidos fora de **SP/MG/RJ** (os três primeiros caracteres não são `6gy`, `7h2` nem `75c`).
 * **Device drift:** pedidos num device diferente do mais usado pelo cliente.
-* **Proporção:** ~1% (histórico) e ~5% (streaming). Pequenas variações são aceitáveis, mas fuja de 0% ou 30%.
+* **Proporção na base que veio carregada** (`id_pedido` até 5000; filtre antes de achar o device mais usado): pela localização, **0,9%**; pelo device, **3,5%**; um ou outro, **4,4%**. Compare o seu número com o da regra que você usou.
+* **Proporção no streaming** (`id_pedido` acima de 5000): o gerador sorteia 5%, metade device e metade localização. Pela localização você acha perto de **2,5%** (com poucos pedidos, varia bastante). A regra de device não serve ali: o streaming grava `Samsung` e `Iphone`, nomes que a base não usa, e quase todo pedido novo de cliente da base sai como diferente.
