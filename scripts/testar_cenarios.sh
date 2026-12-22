@@ -51,6 +51,7 @@ for c in ${CHAMADOS:-j1 j2 j3 p1 p2 p3 s1 s2 s3}; do   # CHAMADOS="j2 j3" testa 
   fi
 done
 bash scripts/cenario.sh abrir 0 >/dev/null
+ls .cenarios/*.aberto >/dev/null 2>&1 && fal "o make cenario c=0 do fim não desfez tudo"
 
 rm -rf .cenarios chamados
 cp -a "$guarda/." . 2>/dev/null

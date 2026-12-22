@@ -102,34 +102,108 @@ modelo_instala() {   # modelo_instala cenarios/p1/modelo.sql dbt_project/models/
 modelo_guarda() {   # modelo_guarda dbt_project/models/gold/chamados/x.sql
   [ -f "$1" ] || return 0
   mkdir -p chamados
-  mv "$1" "chamados/${CHAMADO}_$(basename "$1")"
+  mv "$1" "chamados/${CHAMADO}_$(basename "$1")" || { nao_desfez dbt "não saiu de $1: confira a permissão do arquivo"; return 1; }
   rmdir "$(dirname "$1")" 2>/dev/null
   echo -e "  ${C}O modelo $(basename "$1") saiu do dbt e ficou em chamados/${CHAMADO}_$(basename "$1")${F}"
 }
 
+# ---- c=0: cada passo do desfazer.sh e conferido. O que nao se confirma avisa aqui,
+# e o chamado continua aberto. Os comandos abaixo podem ser repetidos sem estrago.
+PENDENTE=""
+nao_desfez() {   # nao_desfez <servico> <motivo>
+  aviso "$CHAMADO: $1 $2"; PENDENTE=sim; return 1
+}
+# pg_desfaz <container> <banco> <sql>. O lock_timeout: com outra sessao segurando a
+# tabela, o comando falha com aviso, em vez de ficar esperando no container
+pg_desfaz() {
+  local saida
+  saida=$(LIMITE=30 dex -e PGOPTIONS="-c client_min_messages=warning -c lock_timeout=10000" -e BANCO="$2" -e CONSULTA="$3" \
+    "$1" sh -c 'psql -X -q -v ON_ERROR_STOP=1 -U sudoers -d "$BANCO" -c "$CONSULTA" 2>&1') && return 0
+  saida=$(grep -m1 ERROR <<< "$saida")
+  nao_desfez "$1" "não concluiu${saida:+: $saida}"
+}
+# spark_confere "<sql>" banco...: roda o sql e, na mesma sessao, lista as tabelas dos
+# bancos. So vale se a sessao chegou ao fim e o catalogo respondeu (o banco default
+# aparece): o spark-sql segue em frente depois de um erro, o codigo de saida nao basta.
+# Imprime banco.tabela, uma por linha, e as linhas comecadas por "=" do proprio sql
+spark_confere() {
+  local sql="$1" s q="" saida
+  shift
+  for s in "$@"; do q="$q SELECT '@$s'; SHOW TABLES IN $s;"; done
+  saida=$(spark_sql "$sql; SELECT '@@bancos'; SHOW DATABASES; $q SELECT '@@fim';")
+  awk '/^@@fim/ {fim = 1; next} /^@@bancos/ {s = "@"; next} /^@/ {s = substr($1, 2); next} /^=/ {print; next}
+       s == "@" {if ($1 == "default") catalogo = 1; next} s != "" && NF {print s "." $1}
+       END {exit !(fim && catalogo)}' <<< "$saida"
+}
+spark_livre() {
+  spark_ocupado || return 0
+  nao_desfez spark "está com um spark-sql em uso: saia do que estiver aberto em outro terminal (exit;)"
+}
+SPARK_MUDO="não respondeu (subindo, ou com o catálogo em uso por outra carga)"
+# spark_apaga "<DROPs>" banco.tabela...: apaga e confere que os nomes sumiram
+spark_apaga() {
+  local sql="$1" t ha
+  shift
+  spark_livre || return 1
+  ha=$(spark_confere "$sql" $(printf '%s\n' "$@" | cut -d. -f1 | sort -u)) || { nao_desfez spark "$SPARK_MUDO"; return 1; }
+  for t in "$@"; do
+    grep -qx "$t" <<< "$ha" && { nao_desfez spark "não apagou $t"; return 1; }
+  done
+  return 0
+}
+# minio_apaga bucket/caminho/: apaga e confere que nao sobrou nada (sem o bucket, nao ha o que apagar)
+minio_apaga() {
+  local sobrou
+  mc_ rm --recursive --force "c/$1" >/dev/null 2>&1
+  if sobrou=$(mc_ ls --recursive "c/$1"); then
+    [ -z "$sobrou" ] && return 0
+  elif sobrou=$(mc_ ls c/) && ! grep -q " ${1%%/*}/\$" <<< "$sobrou"; then
+    return 0
+  fi
+  nao_desfez minio "não apagou os arquivos de $1"
+}
+# retoma_conector <nome>: tira da pausa e confere. Sem o conector, nao ha o que retomar
+retoma_conector() {
+  local api=http://localhost:8083/connectors r e i
+  r=$(dex debezium curl -s -m 10 -w '\n%{http_code}' $api)
+  [ "${r##*$'\n'}" = 200 ] || { nao_desfez debezium "ainda não respondeu (está subindo?)"; return 1; }
+  grep -qF "\"$1\"" <<< "$r" || return 0
+  r=$(dex debezium curl -s -m 10 -o /dev/null -w '%{http_code}' -X PUT "$api/$1/resume")
+  [ "$r" = 202 ] || { nao_desfez debezium "não aceitou retomar o conector $1"; return 1; }
+  for i in $(seq 1 20); do
+    e=$(conector "$1")
+    case "$e" in *PAUSED*|SEM_RESPOSTA|AUSENTE) sleep 1 ;; *) return 0 ;; esac
+  done
+  nao_desfez debezium "ainda não confirmou que o conector $1 saiu da pausa"
+}
+
 # -------------------------------------------------------------- comandos
 abrir() {
-  local c="$1" x s abertos="" fora="" feitos=""
+  local c="$1" x s abertos="" fora="" feitos="" faltam=""
   if [ "$c" = 0 ]; then
     for x in $(existentes); do
       [ -f "$ESTADO/$x.aberto" ] && abertos="$abertos $x"
     done
-    # o desfazer.sh pula o servico parado: antes de apagar qualquer marca, tudo o que
-    # os chamados abertos usam (as linhas com no_ar) tem de estar de pe
+    # antes de mexer em qualquer coisa, tudo o que os chamados abertos usam (a linha
+    # "# usa:" de cada desfazer.sh) tem de estar de pe
     for s in $SERVICOS; do
       for x in $abertos; do
-        grep -qw "no_ar $s" "cenarios/$x/desfazer.sh" || continue
+        grep -qE "^# usa:.* $s( |\$)" "cenarios/$x/desfazer.sh" || continue
         no_ar "$s" || fora="$fora $s"
         break
       done
     done
     [ -z "$fora" ] || recusa "Nada foi desfeito, e o que estava aberto continua aberto:$abertos. Para desfazer, os serviços precisam estar de pé. Fora do ar:$fora. Rode: make subir, espere cerca de 1 minuto (veja: make status) e repita: make cenario c=0"
+    if [ -z "$abertos" ]; then echo "  Nenhum chamado aberto. Para ver todos: make cenarios"; return 0; fi
     for x in $abertos; do
-      ( CHAMADO=$x; . "cenarios/$x/desfazer.sh" )
-      rm -f "$ESTADO/$x.aberto"; feitos="$feitos $x"
+      if ( CHAMADO=$x; PENDENTE=""; . "cenarios/$x/desfazer.sh"; [ -z "$PENDENTE" ] ); then
+        rm -f "$ESTADO/$x.aberto"; feitos="$feitos $x"
+      else
+        faltam="$faltam $x"
+      fi
     done
-    if [ -z "$feitos" ]; then echo "  Nenhum chamado aberto. Para ver todos: make cenarios"; return 0; fi
-    echo -e "${V}✅ Desfeito(s):$feitos.${F} Os seus arquivos em chamados/ continuam lá."
+    [ -z "$feitos" ] || echo -e "${V}✅ Desfeito(s):$feitos.${F} Os seus arquivos em chamados/ continuam lá."
+    [ -z "$faltam" ] || recusa "Não desfiz por completo:$faltam (o motivo está acima). O que falhou continua aberto. Espere cerca de 1 minuto (veja: make status) e repita: make cenario c=0"
     return 0
   fi
   existe "$c" || desconhecido "$c"

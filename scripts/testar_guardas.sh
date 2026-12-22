@@ -230,16 +230,43 @@ grep -qF 'O que não volta' <<< "$nota" && ok "a nota diz o que a exportacao nao
 at="$tmp/atualizar"
 mkdir -p "$at/bin" "$at/.cenarios"
 cp -r Makefile liga.mk liga.versao scripts cenarios "$at/"
-# docker de mentira: responde tudo e anota o que foi pedido. O "inspect" diz
-# running, menos para os servicos listados no arquivo parados
+# docker de mentira: responde como os servicos prontos e anota o que foi pedido.
+# O "inspect" diz running, menos para os servicos listados no arquivo parados.
+# Os arquivos abaixo simulam um servico de pe que ainda nao atende:
+#   sem_debezium  a API do Kafka Connect nao responde
+#   pausado       o conector nao sai da pausa
+#   sparksql      ha um spark-sql aberto
+#   sem_catalogo  o spark-sql roda, mas o catalogo nao responde
+#   sobra_tabela  o DROP nao apagou a tabela do chamado
+#   sobra_minio   o mc rm nao apagou os arquivos
+#   pg_falha      o psql devolve erro
 cat > "$at/bin/docker" <<'EOF'
 #!/bin/sh
 raiz=$(dirname "$0")/..
 echo "$*" >> "$raiz/chamadas"
-if [ "$1" = inspect ]; then
-  for s; do :; done
-  if grep -qx "$s" "$raiz/parados" 2>/dev/null; then echo exited; else echo running; fi
-fi
+tem() { [ -f "$raiz/$1" ]; }
+case "$*" in
+  "inspect "*)
+    for s; do :; done
+    if grep -qx "$s" "$raiz/parados" 2>/dev/null; then echo exited; else echo running; fi ;;
+  *pgrep*)           tem sparksql || exit 1 ;;
+  *spark-sql*)
+    tem sem_catalogo && { echo '@@fim'; exit 0; }
+    printf '@@bancos\ndefault\nchamados\n@chamados\n'
+    tem sobra_tabela && echo pedidos_parceiro
+    echo '@@fim' ;;
+  *psql*)            tem pg_falha && { echo 'ERROR:  falha de mentira'; exit 1; } ;;
+  *" mc ls --recursive "*) tem sem_bucket && exit 1; tem sobra_minio && echo '[data] 1B sobrou.csv' ;;
+  *" mc "*)          : ;;
+  *" curl "*/resume*) tem sem_debezium && { printf '000'; exit 7; }; printf '202' ;;
+  *" curl "*/status*)
+    tem sem_debezium && exit 7
+    if tem pausado; then echo '{"connector":{"state":"PAUSED"},"tasks":[{"state":"PAUSED"}]}'
+    else echo '{"connector":{"state":"RUNNING"},"tasks":[{"state":"RUNNING"}]}'; fi ;;
+  *" curl "*)        tem sem_debezium && { printf '\n000'; exit 7; }
+                     if tem sem_conector; then printf '[]\n200'; else printf '["postgres-connector-pessoas"]\n200'; fi ;;
+esac
+exit 0
 EOF
 chmod +x "$at/bin/docker"
 trava=$(printf 'FAMILIA=antiga\nMOMENTO=antigo')
@@ -269,6 +296,45 @@ mka cenario c=0 >/dev/null && [ ! -e "$at/.cenarios/j3.aberto" ] \
 rm -r "$at/.cenarios"; mv "$at/.cenarios.todos" "$at/.cenarios"; rm -f "$at/parados"
 mka cenario c=0 >/dev/null && ! ls "$at"/.cenarios/*.aberto >/dev/null 2>&1 \
   && ok "make cenario c=0 fecha todos os chamados" || fal "make cenario c=0 deveria fechar todos os chamados"
+# um servico de pe que ainda nao atende (subindo, ocupado) ou um passo que falha:
+# nada de "Desfeito", a marca de aberto fica e a mensagem diz o servico e o chamado
+nao_desfaz() { # nao_desfaz <caso> <chamado> <servico> <arquivo do docker de mentira>
+  rm -f "$at"/.cenarios/*; : > "$at/.cenarios/$2.aberto"; echo marca > "$at/.cenarios/j1.marca"
+  echo 9001 > "$at/.cenarios/p2.ids"; : > "$at/$4"
+  out=$(mka cenario c=0); rc=$?
+  if [ $rc -ne 0 ] && [ -f "$at/.cenarios/$2.aberto" ] && ! grep -qF 'Desfeito' <<< "$out" \
+     && grep -qE "$2: .*$3" <<< "$out" && grep -qF 'make cenario c=0' <<< "$out"
+  then ok "c=0, $1: diz $2 e $3 e deixa aberto"
+  else fal "c=0, $1: deveria recusar o $2 citando o $3 e manter a marca (codigo $rc)"; fi
+  rm -f "$at/$4"
+  mka cenario c=0 >/dev/null && [ ! -e "$at/.cenarios/$2.aberto" ] \
+    && ok "c=0, $1: repetir com tudo respondendo fecha o $2" || fal "c=0, $1: repetir deveria fechar o $2"
+}
+nao_desfaz "Debezium sem responder"        j1 debezium      sem_debezium
+nao_desfaz "conector que segue pausado"    j1 debezium      pausado
+nao_desfaz "cliente nova nao apagada"      j1 postgres_oltp pg_falha
+nao_desfaz "spark-sql aberto"              j2 spark         sparksql
+nao_desfaz "catalogo do Spark ocupado"     j2 spark         sem_catalogo
+nao_desfaz "tabela que ficou no catalogo"  j2 spark         sobra_tabela
+nao_desfaz "arquivos que ficaram no MinIO" j2 minio         sobra_minio
+nao_desfaz "erro no DW"                    j3 postgres_olap pg_falha
+nao_desfaz "erro no DW"                    s3 postgres_olap pg_falha
+nao_desfaz "spark-sql aberto"              p1 spark         sparksql
+nao_desfaz "spark-sql aberto"              p2 spark         sparksql
+nao_desfaz "spark-sql aberto"              p3 spark         sparksql
+nao_desfaz "spark-sql aberto"              s1 spark         sparksql
+nao_desfaz "spark-sql aberto"              s2 spark         sparksql
+# com um chamado travado, os outros sao desfeitos e so ele continua aberto
+rm -f "$at"/.cenarios/*; : > "$at/.cenarios/j1.aberto"; : > "$at/.cenarios/j3.aberto"; : > "$at/sem_debezium"
+out=$(mka cenario c=0); rc=$?
+[ $rc -ne 0 ] && [ -f "$at/.cenarios/j1.aberto" ] && [ ! -e "$at/.cenarios/j3.aberto" ] && grep -qF 'Desfeito(s): j3' <<< "$out" \
+  && ok "c=0 desfaz o que da e deixa aberto so o que falhou" || fal "c=0 deveria fechar o j3 e deixar o j1 aberto (codigo $rc)"
+rm -f "$at/sem_debezium" "$at"/.cenarios/*
+# sem beco sem saida: o que ja nao existe (conector, bucket) nao segura o chamado aberto
+: > "$at/.cenarios/j1.aberto"; : > "$at/.cenarios/j2.aberto"; : > "$at/sem_conector"; : > "$at/sem_bucket"
+mka cenario c=0 >/dev/null && ! ls "$at"/.cenarios/*.aberto >/dev/null 2>&1 \
+  && ok "c=0 sem o conector e sem o bucket do chamado fecha os chamados" || fal "c=0 nao pode ficar preso no que ja nao existe"
+rm -f "$at/sem_conector" "$at/sem_bucket"
 rm -f "$at/chamadas"
 mka atualizar >/dev/null && [ "$(cat "$at/.liga.lock")" != "$trava" ] && grep -q '^volume rm' "$at/chamadas" \
   && ok "sem chamado aberto o atualizar segue" || fal "atualizar sem chamado aberto deveria trocar a versao e recarregar"
