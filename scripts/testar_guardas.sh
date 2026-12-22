@@ -209,6 +209,9 @@ case "$*" in
                         [ -f "$m/velho" ] && echo prova_postgres_oltp_data ;;
   *liga.momento*)       echo 2000 ;;
   *pgrep*)              exit 1 ;;
+  *" mc cat "*c/bronze/pedidos/*00000000000000000000.json|*" mc cat "*c/silver/fato_pedidos/*00000000000000000000.json|*" mc cat "*c/gold/itens_by_person/*00000000000000000000.json)
+    f="$m/feita"; [ -f "$m/refeitas" ] && f="$m/refeitas"
+    printf '{"commitInfo":{"timestamp":%s,"operation":"CREATE OR REPLACE TABLE AS SELECT"}}\n' "$(cat "$f")" ;;
   *" mc cat "*00000000000000000000.json) printf '{"commitInfo":{"timestamp":%s,"operation":"CREATE OR REPLACE TABLE AS SELECT"}}\n' "$(cat "$m/feita")" ;;
   *" mc cat "*)         echo '{"commitInfo":{"timestamp":9000,"operation":"MERGE"}}' ;;
   *" mc ls "*_delta_log/) printf 'x 00000000000000000000.json\nx 00000000000000000001.json\n' ;;
@@ -220,9 +223,18 @@ chmod +x "$tmp/lake/docker"
 e4() { ( cd "$tmp/repo" && PATH="$tmp/lake:$PATH" bash scripts/conferir.sh 4 2>&1 ); }
 lake_de_antes() { grep -qF 'base de antes da atualização' <<< "$1"; }
 touch "$tmp/lake/velho"; echo 1000 > "$tmp/lake/feita"
+bronze="bronze/pessoas bronze/categorias bronze/produtos"
+resto="bronze/auditoria_pedidos silver/dim_pessoas silver/dim_produtos"
 out=$(e4); rc=$?
-[ $rc -ne 0 ] && lake_de_antes "$out" && grep -qF 'bronze/pedidos silver/fato_pedidos gold/itens_by_person' <<< "$out" \
+[ $rc -ne 0 ] && lake_de_antes "$out" \
+  && grep -qF "$bronze bronze/pedidos bronze/itens_pedidos $resto silver/fato_pedidos gold/itens_by_person" <<< "$out" \
   && ok "etapa 4 acusa o lake feito antes da base nova" || fal "a etapa 4 deveria acusar o lake feito antes da base nova"
+echo 3000 > "$tmp/lake/refeitas"
+out=$(e4); rc=$?
+[ $rc -ne 0 ] && lake_de_antes "$out" && grep -qF "$bronze bronze/itens_pedidos $resto." <<< "$out" \
+  && ok "etapa 4 acusa o lake misturado (so pedidos, fato e gold refeitos)" \
+  || fal "a etapa 4 deveria acusar as tabelas que nao foram refeitas, e so elas"
+rm "$tmp/lake/refeitas"
 echo 3000 > "$tmp/lake/feita"
 passa_e4() { out=$(e4) && grep -qF 'Etapa 4 conferida' <<< "$out" && ! lake_de_antes "$out"; }
 passa_e4 && ok "etapa 4 passa com as tabelas gravadas de novo depois da atualizacao" \

@@ -285,7 +285,8 @@ case "$e" in
   if LIMITE=30 dex spark bash -c 'export PATH=~/.local/bin:$PATH; command -v dbt' >/dev/null; then passou "dbt instalado no container spark"
   elif [ "$falhas" = "$antes" ]; then lembrete "as três camadas existem, mas o dbt não está mais instalado no container spark (ele some quando o container é recriado): reinstale para rodar de novo, inclusive pela DAG do Airflow (Instalando o DBT)"
   else falhou "dbt não está instalado no container spark (dbt_project/README.md, Instalando o DBT)"; fi
-  velhas=$(tabelas_de_antes "bronze/pedidos silver/fato_pedidos gold/itens_by_person")
+  # todas as tabelas da etapa: olhando so algumas, quem refaz so elas passa com o lake misturado
+  velhas=$(tabelas_de_antes "bronze/pessoas bronze/categorias bronze/produtos bronze/pedidos bronze/itens_pedidos bronze/auditoria_pedidos silver/dim_pessoas silver/dim_produtos silver/fato_pedidos gold/itens_by_person")
   [ -z "$velhas" ] || falhou "o lake ainda tem os pedidos da base de antes da atualização, em:$velhas. Os totais saem errados (README, Já tinha este curso de antes?: make limpar)"
   ;;
 
