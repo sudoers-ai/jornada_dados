@@ -180,6 +180,20 @@ printf '#!/bin/sh\nexit 0\n' > "$tmp/vazia/docker"; chmod +x "$tmp/vazia/docker"
   && fal "esperar.sh deveria falhar sem os servicos" || ok "esperar.sh falha quando os servicos nao respondem"
 rm "$tmp/vazia/docker"
 
+# numa maquina lenta o spark-sql leva mais de 20 s para abrir: a espera tem de aguentar
+mkdir -p "$tmp/lento"
+printf '#!/bin/sh\nexit 0\n' > "$tmp/lento/docker"
+cat > "$tmp/lento/timeout" <<'EOF'
+#!/bin/sh
+# timeout de mentira: o spark-sql desta maquina leva 60 s para abrir
+limite=$1; shift
+case "$*" in *spark-sql*) [ "$limite" -gt 60 ] || exit 124 ;; esac
+exec "$@"
+EOF
+chmod +x "$tmp/lento/docker" "$tmp/lento/timeout"
+( cd "$tmp/repo" && PATH="$tmp/lento:$PATH" TENTATIVAS=1 bash scripts/esperar.sh >/dev/null 2>&1 ) \
+  && ok "esperar.sh aguenta um spark-sql de 60 s" || fal "esperar.sh deveria esperar um spark-sql que leva 60 s para abrir"
+
 # --- 9. quem atualizou sem o make limpar: a etapa 4 nao pode passar com o lake
 #        da base antiga, e nao pode reprovar quem esta certo
 mkdir -p "$tmp/lake"
