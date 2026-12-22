@@ -78,6 +78,13 @@ ordem testar-com-solucao "guarda_prova.sh" "up -d" SOLUCOES=/alguma/pasta
 grep -qE '^#{1,6} .*[Ll]eia antes' README.md && ok "o aviso de atualizacao e um titulo que o app mostra" \
   || fal "o README precisa de um titulo com 'Leia antes' para o app avisar antes de atualizar"
 
+# --- o .pyc que era versionado e o Airflow reescrevia trava o git pull de quem
+#     tinha o curso: a nota de atualizacao tem de dizer como sair disso
+nota=$(awk '/^### .*[Ll]eia antes/{s=1;print;next} s && /^#{1,3} /{exit} s' README.md)
+grep -qF 'git checkout -- airflow_dags/__pycache__' <<< "$nota" \
+  && ok "a nota de atualizacao destrava o git pull do __pycache__" \
+  || fal "a nota precisa dizer 'git checkout -- airflow_dags/__pycache__'"
+
 # --- 6. servico que saiu do compose (zookeeper) nao pode travar o limpar
 mkdir -p "$tmp/orfao"
 cat > "$tmp/orfao/docker" <<'EOF'

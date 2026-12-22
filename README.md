@@ -290,17 +290,30 @@ make parar
 
 ### Já tinha este curso de antes? Leia antes de atualizar
 
-Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga. O que você fez na base antiga não é reaproveitado: as tabelas que você criou ou alterou no transacional e no DW, o usuário do Airflow e os conectores do Debezium. Os seus arquivos na pasta do curso e o que está no MinIO continuam.
+Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga. O que você fez na base antiga não é reaproveitado: as tabelas que você criou ou alterou no transacional e no DW, o usuário e o histórico do Airflow e o que a etapa 3 criou (a publicação, o usuário `debezium` e os dois conectores). Os seus arquivos na pasta do curso e o que está no MinIO continuam.
 
-Antes de atualizar, feche os chamados abertos (`make cenario c=0`). Para guardar uma tabela sua, exporte com a versão antiga ainda no ar (`make subir`). No DW:
+**1. Antes de atualizar**, suba a versão antiga (`make subir`, ou `docker compose up -d`). Se você abriu algum chamado, feche (`make cenario c=0`). Para guardar uma tabela sua do DW:
 
 ```bash
 docker exec postgres_olap pg_dump -U sudoers -d liga_sudoers_dw -t minha_tabela > minha_tabela.sql
 ```
 
-No transacional, troque `postgres_olap` por `postgres_oltp` e `liga_sudoers_dw` por `liga_sudoers`.
+Se a tabela está no transacional, troque `postgres_olap` por `postgres_oltp`, `liga_sudoers_dw` por `liga_sudoers` e o nome do arquivo.
 
-Depois de atualizar, rode `make subir` e cadastre de novo o usuário do Airflow e os conectores. O volume antigo fica sem uso até você rodar `make limpar`, que apaga os dois.
+**2. Atualize** com `git pull` (no app da Jornada, **Atualizar (git pull)**). Se ele parar com `Your local changes to the following files would be overwritten by merge` e os arquivos listados forem de `airflow_dags/__pycache__/`, são arquivos que o Airflow gera sozinho. Descarte-os e atualize de novo:
+
+```bash
+git checkout -- airflow_dags/__pycache__
+git pull
+```
+
+**3. Depois de atualizar**, rode `make subir` e espere cerca de 1 minuto. Para trazer de volta a tabela que você exportou do DW (no transacional, troque os mesmos dois nomes):
+
+```bash
+docker exec -i postgres_olap psql -U sudoers -d liga_sudoers_dw < minha_tabela.sql
+```
+
+Depois cadastre de novo o usuário do Airflow (etapa 5) e refaça o que a etapa 3 cria. O volume antigo fica sem uso até você rodar `make limpar`, que apaga os dois.
 
 ### 🧭 Onde eu parei? Fiz certo?
 
