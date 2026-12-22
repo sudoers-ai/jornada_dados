@@ -240,6 +240,9 @@ cp -r Makefile liga.mk liga.versao scripts cenarios "$at/"
 #   sobra_tabela  o DROP nao apagou a tabela do chamado
 #   sobra_minio   o mc rm nao apagou os arquivos
 #   pg_falha      o psql devolve erro
+#   sem_pg        o PostgreSQL nao aceita conexao
+#   sem_kafka     o Kafka nao responde
+#   sem_minio     o MinIO nao responde
 cat > "$at/bin/docker" <<'EOF'
 #!/bin/sh
 raiz=$(dirname "$0")/..
@@ -250,6 +253,9 @@ case "$*" in
     for s; do :; done
     if grep -qx "$s" "$raiz/parados" 2>/dev/null; then echo exited; else echo running; fi ;;
   *pgrep*)           tem sparksql || exit 1 ;;
+  *pg_isready*)      tem sem_pg && exit 1 ;;
+  *kafka-topics*)    tem sem_kafka && exit 1 ;;
+  *" mc ls c/")      tem sem_minio && exit 1 ;;
   *spark-sql*)
     tem sem_catalogo && { echo '@@fim'; exit 0; }
     printf '@@bancos\ndefault\nchamados\n@chamados\n'
@@ -335,6 +341,43 @@ rm -f "$at/sem_debezium" "$at"/.cenarios/*
 mka cenario c=0 >/dev/null && ! ls "$at"/.cenarios/*.aberto >/dev/null 2>&1 \
   && ok "c=0 sem o conector e sem o bucket do chamado fecha os chamados" || fal "c=0 nao pode ficar preso no que ja nao existe"
 rm -f "$at/sem_conector" "$at/sem_bucket"
+# tudo o que o desfazer precisa e conferido antes de apagar qualquer coisa
+parado() { # parado <chamado> <servico>: com o container parado, nada roda dentro deles
+  rm -f "$at"/.cenarios/* "$at/chamadas"; : > "$at/.cenarios/$1.aberto"; echo 9001 > "$at/.cenarios/p2.ids"
+  echo "$2" > "$at/parados"
+  out=$(mka cenario c=0); rc=$?
+  [ $rc -ne 0 ] && grep -qF "Fora do ar: $2" <<< "$out" && ! grep -q '^exec' "$at/chamadas" \
+    && ok "c=0, $1 com o $2 parado: recusa citando o $2, sem mexer em nada" \
+    || fal "c=0, $1 com o $2 parado: deveria recusar citando o $2 antes de qualquer comando (codigo $rc)"
+  rm -f "$at/parados"
+}
+parado j1 kafka
+parado p2 minio
+# o que apaga, tira ou retoma alguma coisa
+mexeu() { grep -qE 'DELETE |DROP |mc rm|/resume' "$at/chamadas"; }
+nada_antes() { # nada_antes <chamado> <servico> <arquivo do docker de mentira>
+  rm -f "$at"/.cenarios/* "$at/chamadas"; : > "$at/.cenarios/$1.aberto"; echo marca > "$at/.cenarios/j1.marca"
+  echo 9001 > "$at/.cenarios/p2.ids"; : > "$at/$3"
+  out=$(mka cenario c=0); rc=$?
+  [ $rc -ne 0 ] && [ -f "$at/.cenarios/$1.aberto" ] && [ -f "$at/.cenarios/p2.ids" ] && grep -qE "$1: .*$2" <<< "$out" && ! mexeu \
+    && ok "c=0, $1 sem o $2 responder ($3): nada e apagado" \
+    || fal "c=0, $1 sem o $2 responder ($3): deveria citar o $2 e nao apagar nada (codigo $rc)"
+  rm -f "$at/$3"
+}
+nada_antes j1 kafka         sem_kafka
+nada_antes j1 postgres_oltp sem_pg
+nada_antes j2 minio         sem_minio
+nada_antes j3 postgres_olap sem_pg
+nada_antes p1 minio         sem_minio
+nada_antes p2 minio         sem_minio
+nada_antes p2 spark         sparksql
+nada_antes p2 spark         sem_catalogo
+nada_antes p3 minio         sem_minio
+nada_antes p3 spark         sem_catalogo
+nada_antes s1 minio         sem_minio
+nada_antes s2 minio         sem_minio
+nada_antes s3 postgres_olap sem_pg
+rm -f "$at"/.cenarios/*
 rm -f "$at/chamadas"
 mka atualizar >/dev/null && [ "$(cat "$at/.liga.lock")" != "$trava" ] && grep -q '^volume rm' "$at/chamadas" \
   && ok "sem chamado aberto o atualizar segue" || fal "atualizar sem chamado aberto deveria trocar a versao e recarregar"

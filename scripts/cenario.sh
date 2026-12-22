@@ -137,9 +137,27 @@ spark_confere() {
 }
 spark_livre() {
   spark_ocupado || return 0
-  nao_desfez spark "está com um spark-sql em uso: saia do que estiver aberto em outro terminal (exit;)"
+  nao_desfez spark "$SPARK_EM_USO"
 }
+# de pe nao basta: atende <servico> diz por que ele ainda nao atende (nada, se atende)
+atende() {
+  local r nao="ainda não respondeu (está subindo?)"
+  case "$1" in
+    postgres_oltp|postgres_olap) dex "$1" pg_isready -q -h 127.0.0.1 || echo "$nao" ;;
+    kafka) LIMITE=60 dex kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null || echo "$nao" ;;
+    debezium)
+      r=$(dex debezium curl -s -m 10 -w '\n%{http_code}' http://localhost:8083/connectors)
+      [ "${r##*$'\n'}" = 200 ] || echo "$nao" ;;
+    minio) mc_ ls c/ >/dev/null || echo "$nao" ;;
+    spark)
+      if spark_ocupado; then echo "$SPARK_EM_USO"
+      else spark_confere "SELECT 1" >/dev/null || echo "$SPARK_MUDO"; fi ;;
+  esac
+}
+# usa <chamado> <servico>: a linha "# usa:" do desfazer.sh dele cita o servico?
+usa() { grep -qE "^# usa:.* $2( |\$)" "cenarios/$1/desfazer.sh"; }
 SPARK_MUDO="não respondeu (subindo, ou com o catálogo em uso por outra carga)"
+SPARK_EM_USO="está com um spark-sql em uso: saia do que estiver aberto em outro terminal (exit;)"
 # spark_apaga "<DROPs>" banco.tabela...: apaga e confere que os nomes sumiram
 spark_apaga() {
   local sql="$1" t ha
@@ -179,7 +197,7 @@ retoma_conector() {
 
 # -------------------------------------------------------------- comandos
 abrir() {
-  local c="$1" x s abertos="" fora="" feitos="" faltam=""
+  local c="$1" x s v abertos="" usados="" fora="" feitos="" faltam=""
   if [ "$c" = 0 ]; then
     for x in $(existentes); do
       [ -f "$ESTADO/$x.aberto" ] && abertos="$abertos $x"
@@ -188,15 +206,26 @@ abrir() {
     # "# usa:" de cada desfazer.sh) tem de estar de pe
     for s in $SERVICOS; do
       for x in $abertos; do
-        grep -qE "^# usa:.* $s( |\$)" "cenarios/$x/desfazer.sh" || continue
+        usa "$x" "$s" || continue
+        usados="$usados $s"
         no_ar "$s" || fora="$fora $s"
         break
       done
     done
     [ -z "$fora" ] || recusa "Nada foi desfeito, e o que estava aberto continua aberto:$abertos. Para desfazer, os serviços precisam estar de pé. Fora do ar:$fora. Rode: make subir, espere cerca de 1 minuto (veja: make status) e repita: make cenario c=0"
     if [ -z "$abertos" ]; then echo "  Nenhum chamado aberto. Para ver todos: make cenarios"; return 0; fi
+    # e tem de responder: o chamado que usa um servico mudo fica inteiro como estava
+    echo "  Conferindo se os serviços respondem, antes de desfazer..."
+    for s in $usados; do printf -v "mudo_$s" '%s' "$(atende "$s")"; done
     for x in $abertos; do
-      if ( CHAMADO=$x; PENDENTE=""; . "cenarios/$x/desfazer.sh"; [ -z "$PENDENTE" ] ); then
+      if ( CHAMADO=$x; PENDENTE=""
+           for s in $usados; do
+             v="mudo_$s"
+             { [ -n "${!v}" ] && usa "$x" "$s"; } || continue
+             nao_desfez "$s" "${!v}"
+           done
+           [ -z "$PENDENTE" ] || exit 1
+           . "cenarios/$x/desfazer.sh"; [ -z "$PENDENTE" ] ); then
         rm -f "$ESTADO/$x.aberto"; feitos="$feitos $x"
       else
         faltam="$faltam $x"

@@ -1,6 +1,6 @@
 # p2: os produtos do chamado (e os de teste da conferencia) saem do cadastro e do lake.
 # As suas mudancas nos modelos do dbt ficam como estao.
-# usa: postgres_oltp spark
+# usa: postgres_oltp spark minio
 [ -s "$ESTADO/p2.ids" ] || return 0
 ids=$(sort -u "$ESTADO/p2.ids" | tr '\n' ',' | sed 's/,$//')
 pg_desfaz postgres_oltp liga_sudoers "DELETE FROM produtos WHERE id IN ($ids)" || return
