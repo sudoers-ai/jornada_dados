@@ -26,7 +26,7 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
     cd airflow_dags && python liga_sudoers_streaming.py
     ```
 
-  * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (15.271 pedidos) e o DW. Confira com `make conferir e=0`.
+  * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (5.000 pedidos) e o DW. Confira com `make conferir e=0`.
 
 <!-- videos:inicio -->
 ## 🎬 Vídeos desta etapa

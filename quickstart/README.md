@@ -26,7 +26,7 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
     cd airflow_dags && python liga_sudoers_streaming.py
     ```
 
-  * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (15.271 pedidos) e o DW. Confira com `make conferir e=0`.
+  * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (5.000 pedidos) e o DW. Confira com `make conferir e=0`.
 
 <!-- videos:inicio -->
 ## 🎬 Vídeos e artigos desta etapa
@@ -96,7 +96,7 @@ psql -U sudoers -d liga_sudoers_dw  -c 'COPY (SELECT * FROM dim_pessoas) TO STDO
 pass: `sudoers`
 
 
-Vamos jogar o pessoal.csv para dentro do armazenamento distribuído.
+Vamos jogar o dim_pessoas.csv para dentro do armazenamento distribuído.
 
 ```bash
 docker exec -it minio bash
@@ -105,6 +105,10 @@ docker exec -it minio bash
 ```bash
 mc cp /home/dim_pessoas.csv  local/raw/dim_pessoas/dim_pessoas.csv
 ```
+
+> O `mc cp` sobe o `dim_pessoas.csv` que já vem no repositório (20 pessoas): a pasta
+> `quickstart/` aparece como `/home` dentro do container do MinIO. O arquivo que você gerou
+> em `/tmp`, no `postgres_olap`, mostra como se extrai do DW, e não é o que sobe.
 
 
 ## Spark-SQL
@@ -144,6 +148,9 @@ TBLPROPERTIES ("skip.header.line.count"="1");
 ```bash
 spark-sql (raw)> SELECT * FROM dim_pessoas;
 ```
+
+> Vêm **21 linhas** para 20 pessoas: a primeira é o cabeçalho do CSV. O Spark não obedece ao
+> `skip.header.line.count` desta tabela.
 
 ### Desafio
 * Insira arquivos .log e tente usar REGEX para extrair as informações de cada coluna.
