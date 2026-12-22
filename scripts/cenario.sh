@@ -114,13 +114,41 @@ nao_desfez() {   # nao_desfez <servico> <motivo>
   aviso "$CHAMADO: $1 $2"; PENDENTE=sim; return 1
 }
 # pg_desfaz <container> <banco> <sql>. O lock_timeout: com outra sessao segurando a
-# tabela, o comando falha com aviso, em vez de ficar esperando no container
+# tabela, o comando falha com aviso, em vez de ficar esperando no container. O sql vai
+# numa transacao so: se o banco recusar um DROP ou DELETE, nada dele e apagado
 pg_desfaz() {
-  local saida
+  local saida erro deps
   saida=$(LIMITE=30 dex -e PGOPTIONS="-c client_min_messages=warning -c lock_timeout=10000" -e BANCO="$2" -e CONSULTA="$3" \
     "$1" sh -c 'psql -X -q -v ON_ERROR_STOP=1 -U sudoers -d "$BANCO" -c "$CONSULTA" 2>&1') && return 0
-  saida=$(grep -m1 ERROR <<< "$saida")
-  nao_desfez "$1" "não concluiu${saida:+: $saida}"
+  erro=$(grep -m1 ERROR <<< "$saida")
+  # quem usa o que ia sair: o DETAIL do PostgreSQL traz um "<tipo> <nome> depends on ..." por linha
+  deps=$(sed -nE 's/^(DETAIL: +)?(.+) depends on .+/\2/p' <<< "$saida")
+  if [ -n "$deps" ]; then
+    nao_desfez "$1" "não apagou nada: há objeto(s) seu(s) que usa(m) os do chamado: $(tr '\n' ',' <<< "$deps" | sed 's/,$//; s/,/, /g')"
+    como_sair "$1" "$2" "$deps"
+  elif grep -q 'violates foreign key' <<< "$erro"; then
+    nao_desfez "$1" "não apagou: $erro"
+    echo "     Na tabela citada, apague as linhas que apontam para esse registro (ou a chave estrangeira)."
+  else
+    nao_desfez "$1" "não concluiu${erro:+: $erro}"
+  fi
+  return 1
+}
+# os comandos para o aluno apagar o que impede, do ultimo objeto da lista para o primeiro
+# (o que usa vem antes do que e usado). Nunca CASCADE: quem apaga o que e dele e o aluno
+como_sair() {   # como_sair <container> <banco> <objetos, um por linha>
+  local d x cmd
+  echo "     Guarde o que quiser deles e apague. Para ver a definição de uma view, rode o mesmo comando com \\d+ nome:"
+  awk '{a[NR] = $0} END {for (i = NR; i; i--) print a[i]}' <<< "$3" | while read -r d; do
+    case "$d" in
+      "view "*) cmd="DROP VIEW ${d#view };" ;;
+      "materialized view "*) cmd="DROP MATERIALIZED VIEW ${d#materialized view };" ;;
+      "function "*) cmd="DROP FUNCTION ${d#function };" ;;
+      "constraint "*" on table "*) x=${d#constraint }; cmd="ALTER TABLE ${x##* on table } DROP CONSTRAINT ${x%% on table *};" ;;
+      *) continue ;;
+    esac
+    printf "       docker exec -it %s psql -U sudoers -d %s -c '%s'\n" "$1" "$2" "$cmd"
+  done
 }
 # spark_confere "<sql>" banco...: roda o sql e, na mesma sessao, lista as tabelas dos
 # bancos. So vale se a sessao chegou ao fim e o catalogo respondeu (o banco default
@@ -232,7 +260,7 @@ abrir() {
       fi
     done
     [ -z "$feitos" ] || echo -e "${V}✅ Desfeito(s):$feitos.${F} Os seus arquivos em chamados/ continuam lá."
-    [ -z "$faltam" ] || recusa "Não desfiz por completo:$faltam (o motivo está acima). O que falhou continua aberto. Espere cerca de 1 minuto (veja: make status) e repita: make cenario c=0"
+    [ -z "$faltam" ] || recusa "Não desfiz por completo:$faltam (o motivo está acima). O que falhou continua aberto. Resolva o motivo (serviço ainda subindo: espere cerca de 1 minuto e veja make status) e repita: make cenario c=0"
     return 0
   fi
   existe "$c" || desconhecido "$c"

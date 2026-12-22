@@ -244,6 +244,7 @@ cp -r Makefile liga.mk liga.versao scripts cenarios "$at/"
 #   sem_kafka     o Kafka nao responde
 #   sem_minio     o MinIO nao responde
 #   tem_venda     o streaming vendeu para a cliente nova e vendeu o produto 9001
+#   tem_view      o aluno criou objetos que usam os do chamado: o DROP e recusado
 cat > "$at/bin/docker" <<'EOF'
 #!/bin/sh
 raiz=$(dirname "$0")/..
@@ -264,6 +265,15 @@ case "$*" in
     echo '@@fim' ;;
   *psql*)
     tem pg_falha && { echo 'ERROR:  falha de mentira'; exit 1; }
+    case "$*" in
+      *DROP*) tem tem_view && {
+        printf '%s\n' 'ERROR:  cannot drop table chamados.regiao_geohash because other objects depend on it' \
+          'DETAIL:  view chamados.minha depends on table chamados.regiao_geohash' \
+          'view chamados.neta depends on view chamados.minha' \
+          'constraint fk_meu on table public.meu depends on table chamados.regiao_geohash' \
+          'HINT:  Use DROP ... CASCADE to drop the dependent objects too.'
+        exit 1; } ;;
+    esac
     case "$*" in
       *"count(*) FROM pedidos"*) if tem tem_venda; then echo 3; else echo 0; fi ;;
       *"SELECT id || ' ' || descricao FROM produtos"*) tem tem_venda && echo '9001 Liquidificador Turbo Liga 900W' ;;
@@ -416,6 +426,27 @@ com_pedido p2
 [ $rc -eq 0 ] && grep -qF 'bronze.produtos WHERE id IN (9001,9002);' "$at/chamadas" && ! grep -qF 'ficaram no cadastro' <<< "$out" \
   && ok "c=0, p2 sem venda: apaga os dois sem aviso" || fal "c=0, p2 sem venda deveria apagar os dois produtos (codigo $rc)"
 rm -f "$at"/.cenarios/*
+# o aluno criou uma view (ou chave) sobre o que o chamado apaga: a mensagem diz
+# qual objeto impede e como sair, na ordem em que da para apagar, e sem CASCADE
+linha() { grep -nF -- "$1" <<< "$out" | head -1 | cut -d: -f1; }
+: > "$at/tem_view"
+com_view() { # com_view <chamado> <container> <banco>
+  rm -f "$at"/.cenarios/* "$at/chamadas"; : > "$at/.cenarios/$1.aberto"
+  out=$(mka cenario c=0); rc=$?
+  neta=$(linha "docker exec -it $2 psql -U sudoers -d $3 -c 'DROP VIEW chamados.neta;'")
+  mae=$(linha "docker exec -it $2 psql -U sudoers -d $3 -c 'DROP VIEW chamados.minha;'")
+  [ $rc -ne 0 ] && [ -f "$at/.cenarios/$1.aberto" ] && grep -qF "view chamados.minha, view chamados.neta" <<< "$out" \
+    && [ -n "$neta" ] && [ -n "$mae" ] && [ "$neta" -lt "$mae" ] && ! grep -qF 'CASCADE' <<< "$out" \
+    && grep -qF "'ALTER TABLE public.meu DROP CONSTRAINT fk_meu;'" <<< "$out" \
+    && ok "c=0, $1 com objeto do aluno: diz qual impede e como sair" \
+    || fal "c=0, $1 com objeto do aluno: deveria citar os objetos e dar os comandos para sair (codigo $rc)"
+}
+com_view j3 postgres_olap liga_sudoers_dw
+com_view s3 postgres_olap liga_sudoers_dw
+com_view p3 postgres_oltp liga_sudoers
+grep -qF 'DROP TABLE IF EXISTS bronze.avaliacoes' "$at/chamadas" \
+  && fal "c=0, p3 recusado no cadastro nao pode apagar a tabela no lake" || ok "c=0, p3 recusado no cadastro nao mexe no lake"
+rm "$at/tem_view"; rm -f "$at"/.cenarios/*
 rm -f "$at/chamadas"
 mka atualizar >/dev/null && [ "$(cat "$at/.liga.lock")" != "$trava" ] && grep -q '^volume rm' "$at/chamadas" \
   && ok "sem chamado aberto o atualizar segue" || fal "atualizar sem chamado aberto deveria trocar a versao e recarregar"
