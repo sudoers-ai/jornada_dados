@@ -71,6 +71,10 @@ else
 fi
 echo -e "  ${N}4 dbt       ${F}  $(marca "$m_bronze") bronze   $(marca "$m_silver") silver   $(marca "$m_gold") gold"
 echo -e "  ${N}5 airflow   ${F}  $(marca "$a_usuario") usuário   $(marca "$a_ativa") DAG ativa   $(marca "$a_executada") DAG executada"
+# as etapas 6 e 7 usam a mesma regua do make conferir (leem so o MinIO e o documento)
+f_formatos=$(sim bash scripts/conferir.sh 6); f_desenho=$(sim bash scripts/conferir.sh 7)
+echo -e "  ${N}6 formatos  ${F}  $(marca "$f_formatos") CSV, JSON e Parquet no lake"
+echo -e "  ${N}7 plataforma${F}  $(marca "$f_desenho") desenho.md com as partes pedidas"
 echo
 
 # ------------------------------------------------------------ proxima etapa
@@ -88,8 +92,13 @@ elif ! todos "$a_usuario" "$a_ativa" "$a_executada";     then proxima=5
 fi
 
 if [ -z "$proxima" ]; then
-  echo -e "  ${V}🏁 Trilha guiada concluída.${F} Faltam a etapa 6 (formatos/README.md, conta para a nota) e a 7 (plataforma/README.md)"
-  proxima=6
+  txt6="a etapa 6 (formatos/README.md, conta para a nota)"
+  case "$f_formatos$f_desenho" in
+    tt) echo -e "  ${V}🏁 Trilha concluída: etapas 0 a 7.${F} A nota da etapa 7 é do professor. Depois vêm os chamados: make cenarios"; proxima=7 ;;
+    tf) echo -e "  ${V}🏁 Trilha guiada concluída.${F} Falta a etapa 7 (plataforma/README.md)"; proxima=7 ;;
+    ft) echo -e "  ${V}🏁 Trilha guiada concluída.${F} Falta $txt6"; proxima=6 ;;
+    *)  echo -e "  ${V}🏁 Trilha guiada concluída.${F} Faltam $txt6 e a 7 (plataforma/README.md)"; proxima=6 ;;
+  esac
 elif [ "$proxima" = 3 ] && [ "$cdc_no_ar" = f ]; then
   echo -e "  ${N}➡️  As etapas 0 a 2 estão feitas.${F} Para ver a etapa 3, o kafka e o debezium precisam estar no ar:"
   echo -e "     rode make subir, espere cerca de 1 minuto e rode make status de novo."

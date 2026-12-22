@@ -113,6 +113,41 @@ out=$(env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS make -n --no-print-directory subir
 grep -q -- 'up -d --remove-orphans' <<< "$out" && ok "subir remove o container de servico que saiu do compose" \
   || fal "subir deveria usar 'up -d --remove-orphans'"
 
+# --- 7. o make status tambem enxerga as etapas 6 e 7: com elas feitas, nao pode
+#        continuar dizendo que faltam
+mkdir -p "$tmp/status" "$tmp/repo/plataforma"
+cat > "$tmp/status/docker" <<'EOF'
+#!/bin/sh
+# docker de mentira: a trilha de 0 a 5 esta feita; sem_formatos apaga a etapa 6
+m="$(dirname "$0")"
+case "$*" in
+  "inspect "*)  echo running ;;
+  *" mc ls c/refined/formatos/"*) [ -f "$m/sem_formatos" ] || printf 'x p.csv\nx p.json\nx p.parquet\n' ;;
+  *" mc ls "*)  printf 'x raw/\nx trusted/\nx refined/\nx 0.json\n' ;;
+  *is_paused*)  echo f ;;
+  *"FROM dag_run"*) echo success ;;
+  *ab_user*)    echo 1 ;;
+  *"SELECT EXISTS"*) echo t ;;
+  *" curl "*)   echo '{"connector":{"state":"RUNNING"},"tasks":[{"state":"RUNNING"}]}' ;;
+esac
+EOF
+chmod +x "$tmp/status/docker"
+desenho() { printf '%s\n' "Visão geral" "Arquitetura e camadas" "Ingestão e CDC" "Transformação" "Orquestração" "Decisões e trade-offs" > "$tmp/repo/plataforma/desenho.md"; }
+st() { ( cd "$tmp/repo" && PATH="$tmp/status:$PATH" bash scripts/status.sh 2>&1 ); }
+status_diz() { # status_diz <caso> <trecho esperado>
+  out=$(st)
+  grep -qF -- "$2" <<< "$out" && ok "status, $1" || fal "status, $1: esperava '$2'"
+}
+desenho
+status_diz "etapas 6 e 7 feitas" "Trilha concluída: etapas 0 a 7"
+grep -qF "Falta" <<< "$out" && fal "status com as etapas 6 e 7 feitas nao pode dizer que falta" || ok "status com tudo feito nao diz que falta"
+rm "$tmp/repo/plataforma/desenho.md"
+status_diz "so a etapa 7 por fazer" "Falta a etapa 7 (plataforma/README.md)"
+desenho; : > "$tmp/status/sem_formatos"
+status_diz "so a etapa 6 por fazer" "Falta a etapa 6 (formatos/README.md, conta para a nota)"
+rm "$tmp/repo/plataforma/desenho.md"
+status_diz "etapas 6 e 7 por fazer" "Faltam a etapa 6 (formatos/README.md, conta para a nota) e a 7 (plataforma/README.md)"
+
 echo
 [ "$falhas" -eq 0 ] || { echo "  testar_guardas: REPROVADO ($falhas)"; exit 1; }
 echo "  testar_guardas: aprovado"
