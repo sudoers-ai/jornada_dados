@@ -148,6 +148,37 @@ status_diz "so a etapa 6 por fazer" "Falta a etapa 6 (formatos/README.md, conta 
 rm "$tmp/repo/plataforma/desenho.md"
 status_diz "etapas 6 e 7 por fazer" "Faltam a etapa 6 (formatos/README.md, conta para a nota) e a 7 (plataforma/README.md)"
 
+# --- 8. o gabarito fica fora deste repositorio: a prova com solucao usa o da
+#        pasta privada, e a publica so abre chamado que nao depende da trilha
+if [ ! -e scripts/trilha_referencia.sh ] \
+   && ! grep -rqI --exclude=testar_guardas.sh 'trilha_referencia' Makefile scripts .github docs cenarios README.md
+then ok "nenhum gabarito da trilha no repositorio"
+else fal "o gabarito da trilha voltou ao repositorio publico"; fi
+out=$(env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS make -n --no-print-directory testar-com-solucao SOLUCOES=/alguma/pasta 2>&1)
+grep -qF '/alguma/pasta/trilha/aplicar.sh' <<< "$out" && ok "testar-com-solucao aplica a trilha da pasta privada" \
+  || fal "testar-com-solucao deveria aplicar <SOLUCOES>/trilha/aplicar.sh"
+mk trilha-existe SOLUCOES="$tmp/vazia" >/dev/null && fal "pasta sem trilha/aplicar.sh deveria parar a prova" \
+  || ok "pasta sem trilha/aplicar.sh para a prova"
+ordem testar-com-solucao "trilha/aplicar.sh\" ||" "up -d" SOLUCOES=/alguma/pasta
+publicos=$(sed -n 's/^CHAMADOS_SEM_TRILHA *:= *//p' Makefile)
+[ -n "$publicos" ] || fal "o Makefile precisa listar os CHAMADOS_SEM_TRILHA"
+for c in $publicos; do
+  if [ -f "cenarios/$c/abrir.sh" ] && ! grep -qE 'precisa_etapa4|vem depois d' "cenarios/$c/abrir.sh"; then
+    ok "$c abre sem a trilha: pode entrar na prova publica"
+  else fal "$c depende da trilha e nao pode entrar na prova publica"; fi
+done
+mkdir -p "$tmp/repo/cenarios/j1" "$tmp/repo/cenarios/j2"
+out=$(run env CI=true CHAMADOS=j2 bash scripts/testar_cenarios.sh)
+grep -q 'j2: falta' <<< "$out" && ! grep -q 'j1' <<< "$out" && ok "CHAMADOS limita os chamados testados" \
+  || fal "CHAMADOS=j2 deveria testar so o j2"
+rm -rf "$tmp/repo/cenarios/j1" "$tmp/repo/cenarios/j2"
+printf '#!/bin/sh\nexit 0\n' > "$tmp/vazia/docker"; chmod +x "$tmp/vazia/docker"
+( cd "$tmp/repo" && PATH="$tmp/vazia:$PATH" TENTATIVAS=1 bash scripts/esperar.sh >/dev/null 2>&1 ) \
+  && ok "esperar.sh segue quando os servicos respondem" || fal "esperar.sh deveria seguir com os servicos no ar"
+( cd "$tmp/repo" && PATH="$tmp/bin:$PATH" TENTATIVAS=1 bash scripts/esperar.sh >/dev/null 2>&1 ) \
+  && fal "esperar.sh deveria falhar sem os servicos" || ok "esperar.sh falha quando os servicos nao respondem"
+rm "$tmp/vazia/docker"
+
 echo
 [ "$falhas" -eq 0 ] || { echo "  testar_guardas: REPROVADO ($falhas)"; exit 1; }
 echo "  testar_guardas: aprovado"

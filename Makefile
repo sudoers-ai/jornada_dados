@@ -32,7 +32,7 @@ export UID := $(shell id -u)
 export GID := $(shell id -g)
 
 .PHONY: ajuda verificar instalar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql dbt \
-        testar-cenarios testar-docs testar-sem-solucao testar-com-solucao guarda-prova solucoes-existem
+        testar-cenarios testar-docs testar-sem-solucao testar-com-solucao guarda-prova solucoes-existem trilha-existe
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -124,15 +124,21 @@ testar-docs: ## (manutencao) sentinela da familia de imagens e das secoes de vid
 	@bash scripts/testar_guardas.sh
 	@$(MAKE) --no-print-directory conferir-videos
 
-testar-sem-solucao: guarda-prova subir ## (prova publica) etapas reprovam sem nada feito + trilha de referencia + chamados sem solucao + docs
+# Os chamados que abrem sem a trilha feita: so eles entram na prova publica.
+CHAMADOS_SEM_TRILHA := j2 j3 s3
+
+trilha-existe:
+	@test -f "$(SOLUCOES)/trilha/aplicar.sh" || { echo "  Falta o trilha/aplicar.sh na pasta de soluções: $(SOLUCOES)"; exit 1; }
+
+testar-sem-solucao: guarda-prova subir ## (prova publica) etapas reprovam sem nada feito + chamados que abrem sem a trilha + docs
 	@echo "  aguardando os servicos ficarem prontos..."
+	@bash scripts/esperar.sh
 	@bash scripts/testar_etapas_reprova.sh
-	@bash scripts/trilha_referencia.sh
-	@bash scripts/testar_cenarios.sh
+	@CHAMADOS="$(CHAMADOS_SEM_TRILHA)" bash scripts/testar_cenarios.sh
 	@$(MAKE) --no-print-directory testar-docs
 
-testar-com-solucao: guarda-prova solucoes-existem subir ## (prova privada) trilha de referencia + solucoes aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
-	@bash scripts/trilha_referencia.sh
+testar-com-solucao: guarda-prova solucoes-existem trilha-existe subir ## (prova privada) com a pasta privada: as solucoes aprovam (SOLUCOES=<pasta>)
+	@bash "$(SOLUCOES)/trilha/aplicar.sh" "$(CURDIR)"
 	@bash scripts/testar_cenarios.sh "$(SOLUCOES)"
 
 # ---- restaurar-momento: o Airflow reinicia no fim ----
