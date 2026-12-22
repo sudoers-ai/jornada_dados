@@ -179,9 +179,49 @@ printf '#!/bin/sh\nexit 0\n' > "$tmp/vazia/docker"; chmod +x "$tmp/vazia/docker"
   && fal "esperar.sh deveria falhar sem os servicos" || ok "esperar.sh falha quando os servicos nao respondem"
 rm "$tmp/vazia/docker"
 
-# --- 9. a nota de atualizacao diz o que a exportacao nao traz de volta
-awk '/^### .*[Ll]eia antes/{s=1;print;next} s && /^#{1,3} /{exit} s' README.md | grep -qF 'O que não volta' \
-  && ok "a nota diz o que a exportacao nao traz de volta" \
+# --- 9. quem atualizou sem o make limpar: a etapa 4 nao pode passar com o lake
+#        da base antiga, e nao pode reprovar quem esta certo
+mkdir -p "$tmp/lake"
+cat > "$tmp/lake/docker" <<'EOF'
+#!/bin/sh
+# docker de mentira: etapa 4 feita. "velho" = existe o volume do PostgreSQL 15;
+# "feita" = quando as tabelas Delta foram gravadas inteiras; a base atual e de 2000
+m="$(dirname "$0")"
+case "$*" in
+  "inspect "*)          echo running ;;
+  "compose config")     echo "name: prova" ;;
+  "volume ls "*)        echo prova_postgres_oltp_data_pg16
+                        [ -f "$m/velho" ] && echo prova_postgres_oltp_data ;;
+  *liga.momento*)       echo 2000 ;;
+  *pgrep*)              exit 1 ;;
+  *" mc cat "*00000000000000000000.json) printf '{"commitInfo":{"timestamp":%s,"operation":"CREATE OR REPLACE TABLE AS SELECT"}}\n' "$(cat "$m/feita")" ;;
+  *" mc cat "*)         echo '{"commitInfo":{"timestamp":9000,"operation":"MERGE"}}' ;;
+  *" mc ls "*_delta_log/) printf 'x 00000000000000000000.json\nx 00000000000000000001.json\n' ;;
+  *" mc ls "*)          printf 'x bronze/\nx silver/\nx gold/\n' ;;
+  *spark-sql*)          echo "#bancos default oltp bronze silver gold @oltp pessoas categorias produtos pedidos itens_pedidos auditoria_pedidos" ;;
+esac
+EOF
+chmod +x "$tmp/lake/docker"
+e4() { ( cd "$tmp/repo" && PATH="$tmp/lake:$PATH" bash scripts/conferir.sh 4 2>&1 ); }
+lake_de_antes() { grep -qF 'base de antes da atualização' <<< "$1"; }
+touch "$tmp/lake/velho"; echo 1000 > "$tmp/lake/feita"
+out=$(e4); rc=$?
+[ $rc -ne 0 ] && lake_de_antes "$out" && grep -qF 'bronze/pedidos silver/fato_pedidos gold/itens_by_person' <<< "$out" \
+  && ok "etapa 4 acusa o lake feito antes da base nova" || fal "a etapa 4 deveria acusar o lake feito antes da base nova"
+echo 3000 > "$tmp/lake/feita"
+passa_e4() { out=$(e4) && grep -qF 'Etapa 4 conferida' <<< "$out" && ! lake_de_antes "$out"; }
+passa_e4 && ok "etapa 4 passa com as tabelas gravadas de novo depois da atualizacao" \
+  || fal "a etapa 4 nao pode acusar tabelas gravadas depois da base nova"
+rm "$tmp/lake/velho"; echo 1000 > "$tmp/lake/feita"
+passa_e4 && ok "etapa 4 passa para quem nunca teve a versao anterior" \
+  || fal "a etapa 4 nao pode acusar quem nunca teve a versao anterior"
+
+# --- 10. a nota de atualizacao manda apagar o que veio da base antiga
+nota=$(awk '/^### .*[Ll]eia antes/{s=1;print;next} s && /^#{1,3} /{exit} s' README.md)
+depois=$(awk '/^\*\*3\. Depois de atualizar/{s=1} s' <<< "$nota")
+grep -qE '^make limpar' <<< "$depois" && ok "a nota manda make limpar depois de atualizar" \
+  || fal "a nota precisa mandar rodar make limpar depois de atualizar"
+grep -qF 'O que não volta' <<< "$nota" && ok "a nota diz o que a exportacao nao traz de volta" \
   || fal "a nota precisa dizer o que nao volta (tabela do curso alterada)"
 
 echo

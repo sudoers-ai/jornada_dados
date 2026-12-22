@@ -286,7 +286,7 @@ make parar
 
 ### Já tinha este curso de antes? Leia antes de atualizar
 
-Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga. O que você fez na base antiga não é reaproveitado: as tabelas que você criou ou alterou no transacional e no DW, o usuário e o histórico do Airflow e o que a etapa 3 criou (a publicação, o usuário `debezium` e os dois conectores). Os seus arquivos na pasta do curso e o que está no MinIO continuam.
+Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga, com outros pedidos. O que a trilha gravou no MinIO veio dos pedidos antigos: se ficar lá, o `dbt` junta as duas bases (ou nem traz os pedidos novos), não dá erro e os totais saem errados. Por isso, depois de atualizar, você apaga o ambiente e recomeça a trilha da etapa 0. Os seus arquivos na pasta do curso continuam (o `plataforma/desenho.md`, por exemplo).
 
 **1. Antes de atualizar**, suba a versão antiga (`make subir`, ou `docker compose up -d`). Se você abriu algum chamado, feche (`make cenario c=0`). Para guardar uma tabela **que você criou** no DW (troque `minha_tabela` pelo nome dela):
 
@@ -305,13 +305,22 @@ git checkout -- airflow_dags/__pycache__
 git pull
 ```
 
-**3. Depois de atualizar**, rode `make subir` e espere cerca de 1 minuto. Para trazer de volta a tabela que você exportou do DW (no transacional, troque os mesmos dois nomes):
+**3. Depois de atualizar**, apague o ambiente antigo e suba o novo:
+
+```bash
+make limpar   # lista o que vai apagar e pede que você digite APAGAR
+make subir
+```
+
+O `make limpar` apaga os bancos, o que está no MinIO, os tópicos e conectores do Kafka, o catálogo do Spark, o `dbt` instalado e o usuário do Airflow. Os arquivos da pasta do curso ficam. Espere cerca de 1 minuto e, para trazer de volta a tabela que você criou no DW (no transacional, troque os mesmos dois nomes):
 
 ```bash
 docker exec -i postgres_olap psql -U sudoers -d liga_sudoers_dw < minha_tabela.sql
 ```
 
-Depois cadastre de novo o usuário do Airflow (etapa 5) e refaça o que a etapa 3 cria. O volume antigo fica sem uso até você rodar `make limpar`, que apaga tudo, inclusive ele.
+Depois refaça a trilha desde a etapa 0 (o `make status` mostra qual é a próxima).
+
+**Já atualizou e não rodou o `make limpar`?** Faça o passo 3 assim mesmo, exportando antes (com o comando do passo 1) o que você criou depois de atualizar. Se a sua etapa 4 é de antes da atualização, o `make conferir e=4` reprova e diz por quê.
 
 ### 🧭 Onde eu parei? Fiz certo?
 
