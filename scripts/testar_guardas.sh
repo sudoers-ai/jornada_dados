@@ -179,6 +179,11 @@ printf '#!/bin/sh\nexit 0\n' > "$tmp/vazia/docker"; chmod +x "$tmp/vazia/docker"
   && fal "esperar.sh deveria falhar sem os servicos" || ok "esperar.sh falha quando os servicos nao respondem"
 rm "$tmp/vazia/docker"
 
+# --- 9. a nota de atualizacao diz o que a exportacao nao traz de volta
+awk '/^### .*[Ll]eia antes/{s=1;print;next} s && /^#{1,3} /{exit} s' README.md | grep -qF 'O que não volta' \
+  && ok "a nota diz o que a exportacao nao traz de volta" \
+  || fal "a nota precisa dizer o que nao volta (tabela do curso alterada)"
+
 echo
 [ "$falhas" -eq 0 ] || { echo "  testar_guardas: REPROVADO ($falhas)"; exit 1; }
 echo "  testar_guardas: aprovado"

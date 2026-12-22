@@ -288,13 +288,15 @@ make parar
 
 Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga. O que você fez na base antiga não é reaproveitado: as tabelas que você criou ou alterou no transacional e no DW, o usuário e o histórico do Airflow e o que a etapa 3 criou (a publicação, o usuário `debezium` e os dois conectores). Os seus arquivos na pasta do curso e o que está no MinIO continuam.
 
-**1. Antes de atualizar**, suba a versão antiga (`make subir`, ou `docker compose up -d`). Se você abriu algum chamado, feche (`make cenario c=0`). Para guardar uma tabela sua do DW:
+**1. Antes de atualizar**, suba a versão antiga (`make subir`, ou `docker compose up -d`). Se você abriu algum chamado, feche (`make cenario c=0`). Para guardar uma tabela **que você criou** no DW (troque `minha_tabela` pelo nome dela):
 
 ```bash
 docker exec postgres_olap pg_dump -U sudoers -d liga_sudoers_dw -t minha_tabela > minha_tabela.sql
 ```
 
 Se a tabela está no transacional, troque `postgres_olap` por `postgres_oltp`, `liga_sudoers_dw` por `liga_sudoers` e o nome do arquivo.
+
+**O que não volta:** as mudanças que você fez nas tabelas que já vêm no curso (`fato_pedidos`, `dim_pessoas`, `pedidos` e as outras), como coluna nova ou linha incluída, alterada ou apagada. Exportar e trazer de volta não funciona para elas: a base nova já tem essas tabelas, o `psql` responde `already exists` e a sua mudança não entra. Anote os comandos que você usou (`ALTER TABLE`, `UPDATE`…) e rode de novo depois de atualizar, conferindo se ainda fazem sentido: os pedidos são outros.
 
 **2. Atualize** com `git pull` (no app da Jornada, **Atualizar (git pull)**), e não com `make atualizar`, que apaga o transacional. Se o `git pull` parar com `Your local changes to the following files would be overwritten by merge` e os arquivos listados forem de `airflow_dags/__pycache__/`, são arquivos que o Airflow gera sozinho. Descarte-os e atualize de novo:
 
