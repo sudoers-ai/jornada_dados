@@ -271,6 +271,8 @@ cp -r Makefile liga.mk liga.versao scripts cenarios "$at/"
 #   sem_minio     o MinIO nao responde
 #   tem_venda     o streaming vendeu para a cliente nova e vendeu o produto 9001
 #   tem_view      o aluno criou objetos que usam os do chamado: o DROP e recusado
+#   lake_parado   a carga nao leva a exclusao: o apagado do p2 continua no lake
+#   fica_no_lake  so o produto do chamado (9001) continua no lake
 cat > "$at/bin/docker" <<'EOF'
 #!/bin/sh
 raiz=$(dirname "$0")/..
@@ -284,6 +286,15 @@ case "$*" in
   *pg_isready*)      tem sem_pg && exit 1 ;;
   *kafka-topics*)    tem sem_kafka && exit 1 ;;
   *" mc ls c/")      tem sem_minio && exit 1 ;;
+  *spark-sql*"SELECT 'R',"*)
+    # a conferencia do p2: 9001 e o do chamado, 9002 o de teste que ela apaga
+    lista=$(echo "$*" | grep -oE 'bronze\.produtos WHERE id IN \([0-9,]+\)')
+    c=0; f=0
+    tem lake_parado && { c=1; f=1; }
+    case "$lista" in *9001*) if tem tem_venda || tem fica_no_lake; then c=$((c+1)); fi ;; esac
+    tem fica_no_lake && f=1
+    echo "R $c $c $f $f 0 0 0 10" ;;
+  *spark-sql*"FROM silver.dim_produtos WHERE id = "*) echo 1 ;;
   *spark-sql*)
     tem sem_catalogo && { echo '@@fim'; exit 0; }
     printf '@@bancos\ndefault\nchamados\n@chamados\n'
@@ -302,6 +313,9 @@ case "$*" in
     esac
     case "$*" in
       *"count(*) FROM pedidos"*) if tem tem_venda; then echo 3; else echo 0; fi ;;
+      *"INSERT INTO produtos"*) echo 9002 ;;
+      *"DELETE FROM produtos WHERE id = 9002 RETURNING id"*) echo 9002 ;;
+      *"SELECT id FROM produtos WHERE id IN"*) tem tem_venda && echo 9001 ;;
       *"SELECT id || ' ' || descricao FROM produtos"*) tem tem_venda && echo '9001 Liquidificador Turbo Liga 900W' ;;
       *"DELETE FROM pessoas"*) tem tem_venda && { echo 'ERROR:  update or delete on table "pessoas" violates foreign key constraint "fk_pedidos" on table "pedidos"'; exit 1; } ;;
       *"DELETE FROM produtos"*"NOT EXISTS"*) : ;;
@@ -473,6 +487,20 @@ com_view p3 postgres_oltp liga_sudoers
 grep -qF 'DROP TABLE IF EXISTS bronze.avaliacoes' "$at/chamadas" \
   && fal "c=0, p3 recusado no cadastro nao pode apagar a tabela no lake" || ok "c=0, p3 recusado no cadastro nao mexe no lake"
 rm "$at/tem_view"; rm -f "$at"/.cenarios/*
+# p2: o que o streaming vendeu (9001) continua no cadastro e no lake, e nao reprova a
+# conferencia; o produto que ela apaga (9002) continua tendo de sair do lake
+conf_p2() { rm -f "$at"/.cenarios/*; : > "$at/.cenarios/p2.aberto"; echo 9001 > "$at/.cenarios/p2.ids"; out=$(mka conferir c=p2); rc=$?; }
+: > "$at/tem_venda"; conf_p2
+[ $rc -eq 0 ] && grep -qF 'saíram da silver.dim_produtos' <<< "$out" \
+  && ok "conferir p2 com venda do produto e o lake certo: passa" || fal "conferir p2 nao pode reprovar pelo produto vendido, que segue no cadastro (codigo $rc)"
+: > "$at/lake_parado"; conf_p2
+[ $rc -ne 0 ] && grep -qF 'continuam na bronze.produtos' <<< "$out" \
+  && ok "conferir p2 com venda e o apagado ainda no lake: reprova" || fal "conferir p2 deveria reprovar o produto apagado que ficou no lake (codigo $rc)"
+rm "$at/tem_venda"; conf_p2
+[ $rc -ne 0 ] && ok "conferir p2 sem venda e o apagado ainda no lake: reprova" || fal "conferir p2 deveria reprovar o lake parado (codigo $rc)"
+rm "$at/lake_parado"; : > "$at/fica_no_lake"; conf_p2
+[ $rc -ne 0 ] && ok "conferir p2: o produto do chamado, apagado e ainda no lake, reprova" || fal "conferir p2 deveria reprovar o produto do chamado no lake (codigo $rc)"
+rm -f "$at/fica_no_lake" "$at"/.cenarios/*
 rm -f "$at/chamadas"
 mka atualizar >/dev/null && [ "$(cat "$at/.liga.lock")" != "$trava" ] && grep -q '^volume rm' "$at/chamadas" \
   && ok "sem chamado aberto o atualizar segue" || fal "atualizar sem chamado aberto deveria trocar a versao e recarregar"

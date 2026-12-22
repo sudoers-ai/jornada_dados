@@ -58,7 +58,8 @@ Os três pedem a etapa 4 (o dbt e as camadas bronze, silver e gold).
 | `p3` | dbt, bronze | o modelo novo `bronze.avaliacoes` herda `materialized: table`; a conferência edita 15 avaliações, cadastra 40 e lê o `DESCRIBE HISTORY` |
 
 Como o Airflow é opcional na trilha (etapa 5), a conferência do `p1` roda os comandos das três
-tarefas da DAG, sem o Airflow. O Delta da trilha (3.2) não aceita subconsulta no `DELETE`: no
+tarefas da DAG, sem o Airflow. No `p2`, o produto do chamado ou de teste que ainda está no
+cadastro (o streaming vendeu, e ele não pode ser apagado) não conta como apagado. O Delta da trilha (3.2) não aceita subconsulta no `DELETE`: no
 `p2`, veja a dica 3.
 
 ## Os três do Sênior
