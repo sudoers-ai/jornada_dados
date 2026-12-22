@@ -49,7 +49,8 @@ if [ "${SIM:-}" != "1" ]; then
     echo "  Nada foi apagado."; echo; exit 0
   fi
 fi
-if ! docker compose down -v; then
+# --remove-orphans: o zookeeper de antes da versão nova segura o volume antigo dele
+if ! docker compose down -v --remove-orphans; then
   echo; erro "o Docker não conseguiu apagar tudo: leia a mensagem acima e rode make limpar de novo."; echo; exit 1
 fi
 # o down -v só apaga os volumes do compose atual: sobram os de antes da versão nova
