@@ -489,6 +489,12 @@ for f in README.md docs/faq.md docs/checklist.md docs/validacao_evidencia.md; do
   [ -z "$solto" ] && ok "$f: sem numero solto de fraude" || fal "$f: numero sem a regra que o mediu: $(cut -d: -f1 <<< "$solto" | tr '\n' ' ')(linhas)"
 done
 
+# --- 13. o curso e baixado dentro de ~/jornada, e os guias entram nessa pasta
+for f in docs/linux.md docs/windows.md; do
+  grep -qx 'mkdir -p ~/jornada' "$f" && grep -qx 'cd ~/jornada' "$f" && ! grep -qE '^cd ~$|cd ~/jornada_dados' "$f" \
+    && ok "$f: o clone vai para ~/jornada" || fal "$f: baixe o curso em ~/jornada (e use 'cd ~/jornada/jornada_dados')"
+done
+
 echo
 [ "$falhas" -eq 0 ] || { echo "  testar_guardas: REPROVADO ($falhas)"; exit 1; }
 echo "  testar_guardas: aprovado"

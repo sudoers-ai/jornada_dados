@@ -207,13 +207,17 @@ python -c "import psycopg2, faker; print('ok')"
 No terminal do Ubuntu:
 
 ```bash
-cd ~
+mkdir -p ~/jornada
+cd ~/jornada
 git clone https://github.com/sudoers-ai/jornada_dados.git
 cd jornada_dados
 ```
 
+Já tinha baixado o curso em `~/jornada_dados`? Continue nessa pasta: nos comandos
+abaixo, troque o caminho por ela.
+
 > ⚠️ **Clone dentro do Linux (`~`), e não numa pasta do Windows
-> (`/mnt/c/...`).** O `cd ~` da primeira linha existe para isso. O Docker
+> (`/mnt/c/...`).** O `cd ~/jornada` existe para isso. O Docker
 > fica muito mais lento quando lê arquivos que estão no disco do Windows, e
 > os finais de linha podem quebrar os scripts.
 
@@ -257,7 +261,7 @@ aviso sobre "colar várias linhas", confirme em **Colar mesmo assim**.
 **Vários terminais.** A trilha pede mais de um terminal: um dentro de um
 container (`docker exec -it spark bash`) e outro no Ubuntu, para o
 `make conferir`. Abra outra janela do Ubuntu pelo menu Iniciar e entre na
-pasta com `cd ~/jornada_dados`.
+pasta com `cd ~/jornada/jornada_dados`.
 
 **Abrir as telas no navegador do Windows.** `http://localhost:9000` (MinIO)
 e `http://localhost:8080` (Airflow) abrem direto: o WSL2 repassa as portas.
@@ -268,7 +272,7 @@ Arquivos.
 
 **Ao fim da sessão.** `make parar` para os serviços e **mantém** o seu
 progresso. Na próxima: abra o Docker Desktop (se usa a opção A), o terminal
-do Ubuntu, `cd ~/jornada_dados` e `make subir`.
+do Ubuntu, `cd ~/jornada/jornada_dados` e `make subir`.
 
 ---
 
