@@ -26,7 +26,7 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
     cd airflow_dags && python liga_sudoers_streaming.py
     ```
 
-  * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (15.271 pedidos) e o DW. Confira com `make conferir e=0`.
+  * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (5.000 pedidos) e o DW. Confira com `make conferir e=0`.
 
 <!-- videos:inicio -->
 ## 🎬 Vídeos desta etapa
@@ -233,7 +233,7 @@ Conferindo a etapa 3 - CDC e streaming (debezium/README.md)
   ✅ usuário debezium com permissão de replicação
   ✅ conector postgres-connector-pessoas (PostgreSQL → Kafka): RUNNING
   ✅ slot de replicação debezium_slot ativo
-  ✅ tópico liga_sudoers.public.pessoas no Kafka: 23 mensagens
+  ✅ tópico liga_sudoers.public.pessoas no Kafka: 512 mensagens
   ✅ conector minio-sink-connector (Kafka → MinIO): RUNNING
   ✅ eventos de CDC no data lake: s3a://raw/topics/liga_sudoers.public.pessoas/
   ✅ mutações capturadas: há updates ou deletes além da carga inicial
@@ -241,6 +241,9 @@ Conferindo a etapa 3 - CDC e streaming (debezium/README.md)
 
 ✅ Etapa 3 conferida.
 ```
+
+> O número de mensagens é o de um exemplo (as 500 pessoas da carga inicial mais as mudanças
+> que o gerador fez enquanto ficou ligado): o seu será outro.
 
 Saiu algum ❌? O texto entre parênteses diz qual trecho deste roteiro resolve.
 

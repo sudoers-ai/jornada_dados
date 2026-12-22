@@ -39,7 +39,7 @@ for v in $volumes; do
 done
 echo
 echo "  Os arquivos da pasta do repositório não são apagados. No próximo make subir, a base"
-echo "  histórica (15.271 pedidos) é recriada; o resto da trilha volta a ser feito."
+echo "  histórica (5.000 pedidos) é recriada; o resto da trilha volta a ser feito."
 echo "  Só quer encerrar a sessão? Use make parar: ele mantém tudo."
 echo
 

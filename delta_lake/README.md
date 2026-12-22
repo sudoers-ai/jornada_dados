@@ -26,7 +26,7 @@ Este repositório visa mostrar o processo trandicional de geração de dados em 
     cd airflow_dags && python liga_sudoers_streaming.py
     ```
 
-  * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (15.271 pedidos) e o DW. Confira com `make conferir e=0`.
+  * **Carga histórica** — já vem pronta: na primeira subida, o `docker compose up` carrega o transacional (5.000 pedidos) e o DW. Confira com `make conferir e=0`.
 
 <!-- videos:inicio -->
 ## 🎬 Vídeos e artigos desta etapa
@@ -73,7 +73,7 @@ psql -U sudoers -d liga_sudoers_dw  -c 'COPY (SELECT * FROM dim_pessoas) TO STDO
 pass: `sudoers`
 
 
-Vamos jogar o pessoal.csv para dentro do armazenamento distribuído.
+Vamos jogar o dim_pessoas.csv para dentro do armazenamento distribuído.
 
 ```bash
 docker exec -it minio bash
@@ -82,6 +82,10 @@ docker exec -it minio bash
 ```bash
 mc cp /home/dim_pessoas.csv  local/raw/dim_pessoas/dim_pessoas.csv
 ```
+
+> O `mc cp` sobe o `dim_pessoas.csv` que já vem no repositório (20 pessoas): a pasta
+> `quickstart/` aparece como `/home` dentro do container do MinIO. O arquivo que você gerou
+> em `/tmp`, no `postgres_olap`, mostra como se extrai do DW, e não é o que sobe.
 
 O Sqoop (SQL to Hadoop) surgiu dessa necessidade de enviar arquivos para o armazenamento distribuído.
 
@@ -342,7 +346,7 @@ Conferindo a etapa 2 - Data lake e Delta Lake (delta_lake/README.md)
 
   ✅ catálogo do Spark, schema olap: dim_pessoas, dim_produtos, fato_pedidos
   ✅ zona raw, dim_produtos: s3a://raw/dim_produtos/
-  ✅ zona raw, fato_pedidos particionada: 180 partições dt_venda= em s3a://raw/fato_pedidos/
+  ✅ zona raw, fato_pedidos particionada: 181 partições dt_venda= em s3a://raw/fato_pedidos/
   ✅ zona trusted (parquet): dim_pessoas, dim_produtos, fato_pedidos
   ✅ zona refined, itens_by_person: s3a://refined/itens_by_person/
   ✅ catálogo do Spark, schema trusted: ttl_dim_pessoas, dim_pessoas_v2

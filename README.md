@@ -222,6 +222,8 @@ Para garantir que você não se perca durante o desafio, preparamos materiais de
 
 * [ ] **Docker** e **Docker Compose** instalados
 * [ ] **make** instalado (para os atalhos `make status` e `make conferir`)
+* [ ] **Python 3** com `psycopg2` e `Faker` na sua máquina, fora dos containers: o demo de CDC
+  (etapa 3) e o gerador de streaming rodam nela (o passo a passo abaixo instala)
 * [ ] **Memória e disco:** cerca de **8 GB de RAM** livres e **15 GB de disco** (são vários serviços e as imagens da família)
 * [ ] Portas livres: **9000** e **9001** (MinIO), **8080** (Airflow), **5432** e **5433** (PostgreSQL), **8083** (Debezium), **9092** (Kafka), **7077**, **8081** e **8085** (Spark)
 
@@ -358,7 +360,7 @@ para quem vem dos outros repositórios da Jornada.) Na volta (`make subir`), só
 precisa ser iniciado de novo.
 
 O `make limpar` mostra o que vai apagar e pede que você digite `APAGAR`. Na subida
-seguinte, a base histórica (15.271 pedidos) é recriada, e a trilha recomeça do início.
+seguinte, a base histórica (5.000 pedidos) é recriada, e a trilha recomeça do início.
 
 Recriou os containers? Os **dados** continuam no MinIO e nos PostgreSQL. O
 que volta a ser feito:
