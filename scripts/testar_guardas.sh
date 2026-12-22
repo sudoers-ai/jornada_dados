@@ -243,6 +243,7 @@ cp -r Makefile liga.mk liga.versao scripts cenarios "$at/"
 #   sem_pg        o PostgreSQL nao aceita conexao
 #   sem_kafka     o Kafka nao responde
 #   sem_minio     o MinIO nao responde
+#   tem_venda     o streaming vendeu para a cliente nova e vendeu o produto 9001
 cat > "$at/bin/docker" <<'EOF'
 #!/bin/sh
 raiz=$(dirname "$0")/..
@@ -261,7 +262,15 @@ case "$*" in
     printf '@@bancos\ndefault\nchamados\n@chamados\n'
     tem sobra_tabela && echo pedidos_parceiro
     echo '@@fim' ;;
-  *psql*)            tem pg_falha && { echo 'ERROR:  falha de mentira'; exit 1; } ;;
+  *psql*)
+    tem pg_falha && { echo 'ERROR:  falha de mentira'; exit 1; }
+    case "$*" in
+      *"count(*) FROM pedidos"*) if tem tem_venda; then echo 3; else echo 0; fi ;;
+      *"SELECT id || ' ' || descricao FROM produtos"*) tem tem_venda && echo '9001 Liquidificador Turbo Liga 900W' ;;
+      *"DELETE FROM pessoas"*) tem tem_venda && { echo 'ERROR:  update or delete on table "pessoas" violates foreign key constraint "fk_pedidos" on table "pedidos"'; exit 1; } ;;
+      *"DELETE FROM produtos"*"NOT EXISTS"*) : ;;
+      *"DELETE FROM produtos"*) tem tem_venda && { echo 'ERROR:  update or delete on table "produtos" violates foreign key constraint "fk_itens_pedidos" on table "itens_pedidos"'; exit 1; } ;;
+    esac ;;
   *" mc ls --recursive "*) tem sem_bucket && exit 1; tem sobra_minio && echo '[data] 1B sobrou.csv' ;;
   *" mc "*)          : ;;
   *" curl "*/resume*) tem sem_debezium && { printf '000'; exit 7; }; printf '202' ;;
@@ -377,6 +386,35 @@ nada_antes p3 spark         sem_catalogo
 nada_antes s1 minio         sem_minio
 nada_antes s2 minio         sem_minio
 nada_antes s3 postgres_olap sem_pg
+rm -f "$at"/.cenarios/*
+# o streaming criou pedido para a cliente ou o produto do chamado: a chave estrangeira
+# impede o DELETE. Fica o que tem pedido, nenhum pedido sai e o chamado fecha
+apaga_pedido() { grep -qE 'DELETE FROM (pedidos|itens_pedidos|auditoria_pedidos)' "$at/chamadas"; }
+com_pedido() { # com_pedido <chamado>
+  rm -f "$at"/.cenarios/* "$at/chamadas"; : > "$at/.cenarios/$1.aberto"; echo marca > "$at/.cenarios/j1.marca"
+  printf '9001\n9002\n' > "$at/.cenarios/p2.ids"
+  out=$(mka cenario c=0); rc=$?
+}
+: > "$at/tem_venda"
+com_pedido j1
+[ $rc -eq 0 ] && [ ! -e "$at/.cenarios/j1.aberto" ] && grep -qF 'Cliente Nova marca ficou no cadastro' <<< "$out" \
+  && grep -qF '3 pedido(s)' <<< "$out" && grep -qF 'Nenhum pedido foi apagado' <<< "$out" \
+  && ! apaga_pedido && ! grep -qF 'DELETE FROM pessoas' "$at/chamadas" \
+  && ok "c=0, j1 com pedido da cliente nova: avisa, fica a cliente e os pedidos, e fecha" \
+  || fal "c=0, j1 com pedido da cliente nova: deveria avisar, nao apagar nada dela e fechar (codigo $rc)"
+com_pedido p2
+[ $rc -eq 0 ] && [ ! -e "$at/.cenarios/p2.aberto" ] && grep -qF '9001 Liquidificador Turbo Liga 900W' <<< "$out" \
+  && grep -qF 'Nenhum pedido foi apagado' <<< "$out" && ! apaga_pedido \
+  && grep -qF 'bronze.produtos WHERE id IN (9002);' "$at/chamadas" && ! grep -qE 'bronze\.produtos WHERE id IN \([0-9,]*9001' "$at/chamadas" \
+  && ok "c=0, p2 com venda do produto: fica o vendido, sai o outro, e fecha" \
+  || fal "c=0, p2 com venda do produto: deveria deixar o 9001, apagar so o 9002 e fechar (codigo $rc)"
+rm "$at/tem_venda"
+com_pedido j1
+[ $rc -eq 0 ] && grep -qF 'DELETE FROM pessoas' "$at/chamadas" && ! grep -qF 'ficou no cadastro' <<< "$out" \
+  && ok "c=0, j1 sem pedido: apaga a cliente nova sem aviso" || fal "c=0, j1 sem pedido deveria apagar a cliente nova (codigo $rc)"
+com_pedido p2
+[ $rc -eq 0 ] && grep -qF 'bronze.produtos WHERE id IN (9001,9002);' "$at/chamadas" && ! grep -qF 'ficaram no cadastro' <<< "$out" \
+  && ok "c=0, p2 sem venda: apaga os dois sem aviso" || fal "c=0, p2 sem venda deveria apagar os dois produtos (codigo $rc)"
 rm -f "$at"/.cenarios/*
 rm -f "$at/chamadas"
 mka atualizar >/dev/null && [ "$(cat "$at/.liga.lock")" != "$trava" ] && grep -q '^volume rm' "$at/chamadas" \
