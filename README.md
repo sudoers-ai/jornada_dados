@@ -300,7 +300,7 @@ docker exec postgres_olap pg_dump -U sudoers -d liga_sudoers_dw -t minha_tabela 
 
 Se a tabela está no transacional, troque `postgres_olap` por `postgres_oltp`, `liga_sudoers_dw` por `liga_sudoers` e o nome do arquivo.
 
-**2. Atualize** com `git pull` (no app da Jornada, **Atualizar (git pull)**). Se ele parar com `Your local changes to the following files would be overwritten by merge` e os arquivos listados forem de `airflow_dags/__pycache__/`, são arquivos que o Airflow gera sozinho. Descarte-os e atualize de novo:
+**2. Atualize** com `git pull` (no app da Jornada, **Atualizar (git pull)**), e não com `make atualizar`, que apaga o transacional. Se o `git pull` parar com `Your local changes to the following files would be overwritten by merge` e os arquivos listados forem de `airflow_dags/__pycache__/`, são arquivos que o Airflow gera sozinho. Descarte-os e atualize de novo:
 
 ```bash
 git checkout -- airflow_dags/__pycache__
@@ -313,7 +313,7 @@ git pull
 docker exec -i postgres_olap psql -U sudoers -d liga_sudoers_dw < minha_tabela.sql
 ```
 
-Depois cadastre de novo o usuário do Airflow (etapa 5) e refaça o que a etapa 3 cria. O volume antigo fica sem uso até você rodar `make limpar`, que apaga os dois.
+Depois cadastre de novo o usuário do Airflow (etapa 5) e refaça o que a etapa 3 cria. O volume antigo fica sem uso até você rodar `make limpar`, que apaga tudo, inclusive ele.
 
 ### 🧭 Onde eu parei? Fiz certo?
 

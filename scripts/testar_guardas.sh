@@ -85,6 +85,12 @@ grep -qF 'git checkout -- airflow_dags/__pycache__' <<< "$nota" \
   && ok "a nota de atualizacao destrava o git pull do __pycache__" \
   || fal "a nota precisa dizer 'git checkout -- airflow_dags/__pycache__'"
 
+# --- "make atualizar" apaga o transacional: a nota de atualizacao tem de dizer
+#     para quem vem da versao anterior nao usa-lo no lugar do git pull
+awk '/^### .*[Ll]eia antes/{s=1;print;next} s && /^#{1,3} /{exit} s' README.md | tr '\n' ' ' \
+  | grep -qE 'não com +`make atualizar`' && ok "a nota manda atualizar por git pull, e nao por make atualizar" \
+  || fal "a nota precisa dizer para nao atualizar com make atualizar"
+
 # --- 6. servico que saiu do compose (zookeeper) nao pode travar o limpar
 mkdir -p "$tmp/orfao"
 cat > "$tmp/orfao/docker" <<'EOF'
