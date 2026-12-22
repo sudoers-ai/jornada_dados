@@ -11,7 +11,7 @@ Para quem mantém o repositório. O aluno usa só os comandos do README.
 | `chamado.md` | o pedido: `# Título`, `**De:** quem pediu`, o que é "resolvido" e o passo a passo |
 | `dica1.md` a `dica3.md` | onde olhar, o que está errado, como resolver |
 | `abrir.sh` | cria o problema; chama `recusa "…"` quando falta um pré-requisito |
-| `desfazer.sh` | desfaz o que o `abrir.sh` fez (o `make cenario c=0` usa) |
+| `desfazer.sh` | desfaz o que o `abrir.sh` fez (o `make cenario c=0` usa). Todo serviço que ele mexe aparece num `no_ar <serviço>`: é dessas linhas que o `c=0` tira o que precisa estar de pé, e com algum parado ele recusa e não apaga marca nenhuma |
 | `conferir.sh` | chama `passou "…"` e `falhou "…"` para cada coisa que precisa estar certa |
 | `consulta.sql` | (opcional) a consulta com defeito: o `make cenario` copia para `chamados/<c>.sql` |
 | `modelo.sql` | (opcional) o modelo do dbt com defeito: o `abrir.sh` copia para `dbt_project/models/<camada>/chamados/` com `modelo_instala`, e o `desfazer.sh` o leva para `chamados/` com `modelo_guarda` |

@@ -428,7 +428,7 @@ níveis estão prontos.
 | `make cenario c=j1` | abre o chamado `j1`: cria o problema e mostra o pedido |
 | `make dica c=j1` | a próxima dica (são 3: onde olhar, o que está errado, como resolver) |
 | `make conferir c=j1` | resolveu? sem estragar o resto? |
-| `make cenario c=0` | desfaz os chamados abertos (os seus arquivos ficam) |
+| `make cenario c=0` | desfaz os chamados abertos, com os serviços de pé: antes, `make subir` (os seus arquivos ficam) |
 | `make dbt` | roda a carga do dbt como a DAG `dbt_run_dag` (bronze, silver e gold); `make dbt m=gold`, só uma camada |
 
 Os três do Júnior passam pelo Debezium (`j1`, depois da etapa 3), pelo Spark e pelo

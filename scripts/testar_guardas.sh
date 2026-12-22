@@ -230,8 +230,18 @@ grep -qF 'O que não volta' <<< "$nota" && ok "a nota diz o que a exportacao nao
 at="$tmp/atualizar"
 mkdir -p "$at/bin" "$at/.cenarios"
 cp -r Makefile liga.mk liga.versao scripts cenarios "$at/"
-# docker de mentira: responde tudo e anota o que foi pedido
-printf '#!/bin/sh\necho "$*" >> "$(dirname "$0")/../chamadas"\n' > "$at/bin/docker"; chmod +x "$at/bin/docker"
+# docker de mentira: responde tudo e anota o que foi pedido. O "inspect" diz
+# running, menos para os servicos listados no arquivo parados
+cat > "$at/bin/docker" <<'EOF'
+#!/bin/sh
+raiz=$(dirname "$0")/..
+echo "$*" >> "$raiz/chamadas"
+if [ "$1" = inspect ]; then
+  for s; do :; done
+  if grep -qx "$s" "$raiz/parados" 2>/dev/null; then echo exited; else echo running; fi
+fi
+EOF
+chmod +x "$at/bin/docker"
 trava=$(printf 'FAMILIA=antiga\nMOMENTO=antigo')
 echo "$trava" > "$at/.liga.lock"
 mka() { ( cd "$at" && PATH="$at/bin:$PATH" env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SIM make --no-print-directory "$@" 2>&1 < /dev/null ); }
@@ -242,6 +252,21 @@ out=$(mka atualizar); rc=$?
 [ "$(cat "$at/.liga.lock")" = "$trava" ] && [ ! -e "$at/chamadas" ] && [ ! -e "$at/.env" ] && [ -f "$at/.cenarios/j1.aberto" ] \
   && ok "a recusa nao mexe na versao, no Docker nem no chamado" || fal "atualizar com chamado aberto nao pode mexer em nada"
 for d in cenarios/*/; do : > "$at/.cenarios/$(basename "$d").aberto"; done
+# com os servicos parados o "c=0" nao desfaz nada: recusa, manda subir e guarda as marcas
+printf '%s\n' postgres_oltp postgres_olap minio spark kafka debezium airflow > "$at/parados"
+echo marca > "$at/.cenarios/j1.marca"; rm -f "$at/chamadas"
+marcas=$(ls "$at/.cenarios")
+out=$(mka cenario c=0); rc=$?
+[ $rc -ne 0 ] && grep -qF 'make subir' <<< "$out" && ! grep -qF 'Desfeito' <<< "$out" \
+  && ok "cenario c=0 com os servicos parados recusa e manda subir" || fal "cenario c=0 com os servicos parados deveria recusar e mandar rodar 'make subir' (codigo $rc)"
+[ "$(ls "$at/.cenarios")" = "$marcas" ] && ! grep -q '^exec' "$at/chamadas" \
+  && ok "a recusa guarda as marcas dos chamados" || fal "cenario c=0 com os servicos parados nao pode apagar marca nenhuma"
+# so conta o que os chamados abertos usam: o j3 so precisa do postgres_olap
+mv "$at/.cenarios" "$at/.cenarios.todos"; mkdir "$at/.cenarios"; : > "$at/.cenarios/j3.aberto"
+grep -vx postgres_olap "$at/parados" > "$at/parados.j3"; mv "$at/parados.j3" "$at/parados"
+mka cenario c=0 >/dev/null && [ ! -e "$at/.cenarios/j3.aberto" ] \
+  && ok "cenario c=0 nao pede servico que o chamado aberto nao usa" || fal "so com o j3 aberto, o postgres_olap de pe basta para o cenario c=0"
+rm -r "$at/.cenarios"; mv "$at/.cenarios.todos" "$at/.cenarios"; rm -f "$at/parados"
 mka cenario c=0 >/dev/null && ! ls "$at"/.cenarios/*.aberto >/dev/null 2>&1 \
   && ok "make cenario c=0 fecha todos os chamados" || fal "make cenario c=0 deveria fechar todos os chamados"
 rm -f "$at/chamadas"

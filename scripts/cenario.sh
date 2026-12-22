@@ -7,7 +7,7 @@
 #                         como resolver)
 #   make conferir c=j1    resolveu? sem estragar o resto?
 #   make cenarios         os chamados: abertos, resolvidos e as dicas vistas
-#   make cenario c=0      desfaz os chamados abertos (os seus arquivos ficam)
+#   make cenario c=0      desfaz os chamados abertos, com os servicos de pe (os seus arquivos ficam)
 #
 # Cada chamado e uma pasta em cenarios/<c>/ (veja cenarios/README.md). O
 # estado fica em .cenarios/, fora do git. O repositorio nao sabe de placar:
@@ -109,10 +109,22 @@ modelo_guarda() {   # modelo_guarda dbt_project/models/gold/chamados/x.sql
 
 # -------------------------------------------------------------- comandos
 abrir() {
-  local c="$1" x feitos=""
+  local c="$1" x s abertos="" fora="" feitos=""
   if [ "$c" = 0 ]; then
     for x in $(existentes); do
-      [ -f "$ESTADO/$x.aberto" ] || continue
+      [ -f "$ESTADO/$x.aberto" ] && abertos="$abertos $x"
+    done
+    # o desfazer.sh pula o servico parado: antes de apagar qualquer marca, tudo o que
+    # os chamados abertos usam (as linhas com no_ar) tem de estar de pe
+    for s in $SERVICOS; do
+      for x in $abertos; do
+        grep -qw "no_ar $s" "cenarios/$x/desfazer.sh" || continue
+        no_ar "$s" || fora="$fora $s"
+        break
+      done
+    done
+    [ -z "$fora" ] || recusa "Nada foi desfeito, e o que estava aberto continua aberto:$abertos. Para desfazer, os serviços precisam estar de pé. Fora do ar:$fora. Rode: make subir, espere cerca de 1 minuto (veja: make status) e repita: make cenario c=0"
+    for x in $abertos; do
       ( CHAMADO=$x; . "cenarios/$x/desfazer.sh" )
       rm -f "$ESTADO/$x.aberto"; feitos="$feitos $x"
     done
