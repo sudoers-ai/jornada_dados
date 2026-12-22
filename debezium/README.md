@@ -137,6 +137,9 @@ A melhor estratégia depende dos requisitos de latência, complexidade e custo c
 Usando o Kafka Connect vamos criar um connector que traz os dados do Kafka e os envia para o Minio. 
 
 ### Cadastrando os conectores do Kafka->Minio(S3)
+
+O arquivo `minio-sink.json` e o endereço `debezium:8083` só existem dentro do container do Debezium. Entre nele de novo (`docker exec -it debezium /bin/bash`, depois `cd /home`) e rode:
+
 ```bash
 curl -X POST -H "Content-Type: application/json" --data @minio-sink.json http://debezium:8083/connectors
 
@@ -211,6 +214,9 @@ LIMIT 10;
 
 
 ## Kafka (Comandos de apoio)
+
+Também de dentro do container do Debezium:
+
 ```bash
 curl -X DELETE http://debezium:8083/connectors/minio-sink-connector
 curl -X POST http://debezium:8083/connectors/minio-sink-connector/restart
