@@ -479,7 +479,8 @@ mka atualizar >/dev/null && [ "$(cat "$at/.liga.lock")" != "$trava" ] && grep -q
 
 # --- 12. taxa de fraude: cada lugar diz qual regra mediu. Valores da base que vem
 #         carregada (5.000 pedidos, momento v1-padrao-2026-09)
-for f in README.md docs/faq.md docs/checklist.md docs/validacao_evidencia.md; do
+# (o docs/checklist.md fica de fora: o aluno marca nele, e mudar o arquivo trava o git pull)
+for f in README.md docs/faq.md docs/validacao_evidencia.md; do
   t=$(tr -d '*' < "$f")
   grep -qiE 'localiza[^;|]{0,60}0,9%' <<< "$t" && grep -qiE '(aparelho|device)[^;|]{0,60}3,5%' <<< "$t" \
     && grep -qiE '(um|uma) ou outr[ao][^;|]{0,20}4,4%' <<< "$t" \

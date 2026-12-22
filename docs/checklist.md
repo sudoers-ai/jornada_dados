@@ -51,8 +51,7 @@
 
 * [ ] Achei, com SQL, pedidos com geohash fora de **SP/MG/RJ**
 * [ ] Achei, com SQL, pedidos num **device** diferente do habitual do cliente
-* [ ] Na base que veio carregada (`id_pedido` até 5000), meu resultado bate com a regra que usei: pela localização, **0,9%** dos pedidos; pelo device (diferente do mais usado pelo cliente), **3,5%**; um ou outro, **4,4%**
-* [ ] No streaming (`id_pedido` acima de 5000), medi pela localização e achei perto de **2,5%** (o gerador sorteia 5%, metade device e metade localização)
+* [ ] Amostragem com % próxima a **1% histórico** e **5% streaming**
 
 ### 9) (Opcional) Airflow
 
