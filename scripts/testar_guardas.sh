@@ -3,7 +3,8 @@
 # (manutencao, sem Docker) prova as guardas das provas:
 #   1. a prova que mexe no que e do aluno so roda com CI=true ou SIM=1;
 #      sem isso explica, sai com erro e nao apaga nada;
-#   2. SOLUCOES/s= que nao existe para com erro (antes saia 0 sem testar nada).
+#   2. SOLUCOES/s= que nao existe para com erro (antes saia 0 sem testar nada);
+#   3. o make atualizar, que apaga o transacional, recusa com chamado aberto.
 # Roda num diretorio de mentira com um docker que sempre falha: nao toca no
 # seu ambiente. O make testar-docs chama este script.
 # ==========================================================================
@@ -223,6 +224,29 @@ grep -qE '^make limpar' <<< "$depois" && ok "a nota manda make limpar depois de 
   || fal "a nota precisa mandar rodar make limpar depois de atualizar"
 grep -qF 'O que não volta' <<< "$nota" && ok "a nota diz o que a exportacao nao traz de volta" \
   || fal "a nota precisa dizer o que nao volta (tabela do curso alterada)"
+
+# --- 11. "make atualizar" apaga o transacional: com chamado aberto (.cenarios/<c>.aberto)
+#         ele recusa antes de mexer em qualquer coisa, e o "make cenario c=0" solta
+at="$tmp/atualizar"
+mkdir -p "$at/bin" "$at/.cenarios"
+cp -r Makefile liga.mk liga.versao scripts cenarios "$at/"
+# docker de mentira: responde tudo e anota o que foi pedido
+printf '#!/bin/sh\necho "$*" >> "$(dirname "$0")/../chamadas"\n' > "$at/bin/docker"; chmod +x "$at/bin/docker"
+trava=$(printf 'FAMILIA=antiga\nMOMENTO=antigo')
+echo "$trava" > "$at/.liga.lock"
+mka() { ( cd "$at" && PATH="$at/bin:$PATH" env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SIM make --no-print-directory "$@" 2>&1 < /dev/null ); }
+: > "$at/.cenarios/j1.aberto"
+out=$(mka atualizar); rc=$?
+[ $rc -ne 0 ] && grep -qF 'Feche o chamado antes: make cenario c=0' <<< "$out" \
+  && ok "atualizar recusa com chamado aberto e ensina a sair" || fal "atualizar com chamado aberto deveria recusar e mandar rodar 'make cenario c=0' (codigo $rc)"
+[ "$(cat "$at/.liga.lock")" = "$trava" ] && [ ! -e "$at/chamadas" ] && [ ! -e "$at/.env" ] && [ -f "$at/.cenarios/j1.aberto" ] \
+  && ok "a recusa nao mexe na versao, no Docker nem no chamado" || fal "atualizar com chamado aberto nao pode mexer em nada"
+for d in cenarios/*/; do : > "$at/.cenarios/$(basename "$d").aberto"; done
+mka cenario c=0 >/dev/null && ! ls "$at"/.cenarios/*.aberto >/dev/null 2>&1 \
+  && ok "make cenario c=0 fecha todos os chamados" || fal "make cenario c=0 deveria fechar todos os chamados"
+rm -f "$at/chamadas"
+mka atualizar >/dev/null && [ "$(cat "$at/.liga.lock")" != "$trava" ] && grep -q '^volume rm' "$at/chamadas" \
+  && ok "sem chamado aberto o atualizar segue" || fal "atualizar sem chamado aberto deveria trocar a versao e recarregar"
 
 echo
 [ "$falhas" -eq 0 ] || { echo "  testar_guardas: REPROVADO ($falhas)"; exit 1; }

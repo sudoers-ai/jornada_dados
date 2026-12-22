@@ -107,6 +107,17 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 	@bash scripts/testar_cenarios.sh $(s)
 
 
+# ---- atualizar: recusa com chamado aberto (.cenarios/<c>.aberto) ----
+# A receita e a do liga.mk, que procura o estado em .cenarios.json; aqui o estado dos
+# chamados fica em .cenarios/ (um arquivo <c>.aberto por chamado, escrito por
+# scripts/cenario.sh), e este pre-requisito confere isso antes dela.
+atualizar: guarda-chamados
+.PHONY: guarda-chamados
+guarda-chamados:
+	@if ls .cenarios/*.aberto >/dev/null 2>&1; then \
+	  echo "  Feche o chamado antes: make cenario c=0"; exit 1; \
+	fi
+
 # -------------------------------------------------------- provas (publico/privado)
 # Guarda: as provas abaixo mexem no que e do aluno (chamados/, .cenarios/, tabelas
 # dos bancos). So rodam com CI=true (o GitHub ja define) ou SIM=1; sem isso o
