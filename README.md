@@ -142,10 +142,6 @@ Aulas e artigos mais longos, para quem quer ir além da trilha. Para ler os arti
 
 - [A Revolução da Cloud e a Evolução Humana: Um Paralelo Inesperado](https://medium.com/@aquino.vale/a-revolu%C3%A7%C3%A3o-da-cloud-e-a-evolu%C3%A7%C3%A3o-humana-um-paralelo-inesperado-1bb4329a1f5e) — artigo
 - [NoSQL na Era da Informação](https://medium.com/@aquino.vale/nosql-na-era-da-informa%C3%A7%C3%A3o-302c6ac9903f) — artigo
-
-🇬🇧 Desafio Bilíngue: leia este artigo em inglês e converse sobre ele com o Cogno, em inglês, para ganhar a insígnia Bilíngue.
-
-- [Data and a little context](https://medium.com/@aquino.vale/data-and-a-little-context-f581d3f12589)
 <!-- videos:fim aprofundar -->
 
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
