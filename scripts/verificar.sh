@@ -78,8 +78,8 @@ if "$py" -c 'import psycopg2, faker' >/dev/null 2>&1; then ok "Python com psycop
 else aviso "não achei psycopg2 e Faker no Python. Só o streaming usa: veja docs/linux.md ou docs/windows.md"; fi
 
 mem_gb=$(( $(docker info --format '{{.MemTotal}}' 2>/dev/null || echo 0) / 1024 / 1024 / 1024 ))
-if [ "$mem_gb" -ge 8 ]; then ok "memória disponível para o Docker: ${mem_gb} GB"
-elif [ "$mem_gb" -ge 6 ]; then aviso "memória disponível para o Docker: ${mem_gb} GB. Feche o que não estiver usando: são 7 serviços."
+if [ "$mem_gb" -ge 8 ]; then ok "memória total do Docker: ${mem_gb} GB (a stack pede cerca de 8 GB livres)"
+elif [ "$mem_gb" -ge 6 ]; then aviso "memória total do Docker: ${mem_gb} GB. Feche o que não estiver usando: são 7 serviços."
 else aviso "memória para o Docker abaixo de 6 GB. A stack pode não subir inteira: aumente em Docker Desktop > Settings > Resources."; fi
 
 echo
