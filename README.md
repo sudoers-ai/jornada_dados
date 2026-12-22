@@ -284,11 +284,36 @@ make subir
 make parar
 ```
 
-> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos e rode `make atualizar`.
-
-> Já tinha este curso de antes? Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga, e o que você fez na base antiga não é reaproveitado. O volume antigo fica sem uso até você rodar `make limpar`, que apaga os dois.
+> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos e rode `make atualizar`. Ele recarrega o banco transacional sem perguntar: o que você criou nele, e o usuário do Airflow, é apagado.
 
 > **Validação rápida:** quando o `docker compose ps` mostrar os 7 serviços como `Up`, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
+
+### Já tinha este curso de antes? Leia antes de atualizar
+
+Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga. O que você fez na base antiga não é reaproveitado: as tabelas que você criou ou alterou no transacional e no DW, o usuário e o histórico do Airflow e o que a etapa 3 criou (a publicação, o usuário `debezium` e os dois conectores). Os seus arquivos na pasta do curso e o que está no MinIO continuam.
+
+**1. Antes de atualizar**, suba a versão antiga (`make subir`, ou `docker compose up -d`). Se você abriu algum chamado, feche (`make cenario c=0`). Para guardar uma tabela sua do DW:
+
+```bash
+docker exec postgres_olap pg_dump -U sudoers -d liga_sudoers_dw -t minha_tabela > minha_tabela.sql
+```
+
+Se a tabela está no transacional, troque `postgres_olap` por `postgres_oltp`, `liga_sudoers_dw` por `liga_sudoers` e o nome do arquivo.
+
+**2. Atualize** com `git pull` (no app da Jornada, **Atualizar (git pull)**), e não com `make atualizar`, que apaga o transacional. Se o `git pull` parar com `Your local changes to the following files would be overwritten by merge` e os arquivos listados forem de `airflow_dags/__pycache__/`, são arquivos que o Airflow gera sozinho. Descarte-os e atualize de novo:
+
+```bash
+git checkout -- airflow_dags/__pycache__
+git pull
+```
+
+**3. Depois de atualizar**, rode `make subir` e espere cerca de 1 minuto. Para trazer de volta a tabela que você exportou do DW (no transacional, troque os mesmos dois nomes):
+
+```bash
+docker exec -i postgres_olap psql -U sudoers -d liga_sudoers_dw < minha_tabela.sql
+```
+
+Depois cadastre de novo o usuário do Airflow (etapa 5) e refaça o que a etapa 3 cria. O volume antigo fica sem uso até você rodar `make limpar`, que apaga tudo, inclusive ele.
 
 ### 🧭 Onde eu parei? Fiz certo?
 

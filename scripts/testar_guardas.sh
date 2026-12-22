@@ -73,6 +73,46 @@ ordem testar-sem-solucao "guarda_prova.sh" "up -d"
 ordem testar-com-solucao "test -d" "up -d" SOLUCOES=/alguma/pasta
 ordem testar-com-solucao "guarda_prova.sh" "up -d" SOLUCOES=/alguma/pasta
 
+# --- 5. quem tinha a versao anterior: o app so mostra o aviso antes do git pull
+#        se ele estiver num TITULO com "leia antes"
+grep -qE '^#{1,6} .*[Ll]eia antes' README.md && ok "o aviso de atualizacao e um titulo que o app mostra" \
+  || fal "o README precisa de um titulo com 'Leia antes' para o app avisar antes de atualizar"
+
+# --- o .pyc que era versionado e o Airflow reescrevia trava o git pull de quem
+#     tinha o curso: a nota de atualizacao tem de dizer como sair disso
+nota=$(awk '/^### .*[Ll]eia antes/{s=1;print;next} s && /^#{1,3} /{exit} s' README.md)
+grep -qF 'git checkout -- airflow_dags/__pycache__' <<< "$nota" \
+  && ok "a nota de atualizacao destrava o git pull do __pycache__" \
+  || fal "a nota precisa dizer 'git checkout -- airflow_dags/__pycache__'"
+
+# --- "make atualizar" apaga o transacional: a nota de atualizacao tem de dizer
+#     para quem vem da versao anterior nao usa-lo no lugar do git pull
+awk '/^### .*[Ll]eia antes/{s=1;print;next} s && /^#{1,3} /{exit} s' README.md | tr '\n' ' ' \
+  | grep -qE 'não com +`make atualizar`' && ok "a nota manda atualizar por git pull, e nao por make atualizar" \
+  || fal "a nota precisa dizer para nao atualizar com make atualizar"
+
+# --- 6. servico que saiu do compose (zookeeper) nao pode travar o limpar
+mkdir -p "$tmp/orfao"
+cat > "$tmp/orfao/docker" <<'EOF'
+#!/bin/sh
+# docker de mentira: o volume antigo so sai se o down remover o container orfao
+m="$(dirname "$0")"
+case "$*" in
+  "compose config") echo "name: prova" ;;
+  "ps -a "*)        [ -f "$m/sem_orfao" ] || echo zookeeper ;;
+  "volume ls "*)    [ -f "$m/sem_volume" ] || echo prova_zookeeper-data ;;
+  "compose down "*)  case "$*" in *--remove-orphans*) : > "$m/sem_orfao" ;; esac ;;
+  "volume rm "*)    [ -f "$m/sem_orfao" ] || exit 1; : > "$m/sem_volume" ;;
+esac
+EOF
+chmod +x "$tmp/orfao/docker"
+( cd "$tmp/repo" && PATH="$tmp/orfao:$PATH" SIM=1 bash scripts/limpar.sh >/dev/null 2>&1 ) \
+  && ok "limpar termina com um container de antes da versao nova" \
+  || fal "limpar falha quando sobra container de antes da versao nova (zookeeper)"
+out=$(env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS make -n --no-print-directory subir 2>&1)
+grep -q -- 'up -d --remove-orphans' <<< "$out" && ok "subir remove o container de servico que saiu do compose" \
+  || fal "subir deveria usar 'up -d --remove-orphans'"
+
 echo
 [ "$falhas" -eq 0 ] || { echo "  testar_guardas: REPROVADO ($falhas)"; exit 1; }
 echo "  testar_guardas: aprovado"

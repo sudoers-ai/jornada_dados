@@ -50,7 +50,7 @@ verificar:   ## confere Docker, portas e memoria ANTES de subir
 	@bash scripts/verificar.sh
 
 subir: .liga.lock liga-aviso ## sobe os servicos em segundo plano (retoma de onde parou)
-	$(DC) up -d
+	$(DC) up -d --remove-orphans
 	@echo ""
 	@echo "  Servicos subindo. Debezium e Airflow levam cerca de 1 minuto."
 	@echo "  Veja onde voce parou com: make status"
