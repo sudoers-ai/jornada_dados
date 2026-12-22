@@ -284,11 +284,23 @@ make subir
 make parar
 ```
 
-> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos e rode `make atualizar`.
-
-> Já tinha este curso de antes? Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga, e o que você fez na base antiga não é reaproveitado. O volume antigo fica sem uso até você rodar `make limpar`, que apaga os dois.
+> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos e rode `make atualizar`. Ele recarrega o banco transacional sem perguntar: o que você criou nele, e o usuário do Airflow, é apagado.
 
 > **Validação rápida:** quando o `docker compose ps` mostrar os 7 serviços como `Up`, você já deve conseguir acessar o **MinIO** em `http://localhost:9000`.
+
+### Já tinha este curso de antes? Leia antes de atualizar
+
+Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga. O que você fez na base antiga não é reaproveitado: as tabelas que você criou ou alterou no transacional e no DW, o usuário do Airflow e os conectores do Debezium. Os seus arquivos na pasta do curso e o que está no MinIO continuam.
+
+Antes de atualizar, feche os chamados abertos (`make cenario c=0`). Para guardar uma tabela sua, exporte com a versão antiga ainda no ar (`make subir`). No DW:
+
+```bash
+docker exec postgres_olap pg_dump -U sudoers -d liga_sudoers_dw -t minha_tabela > minha_tabela.sql
+```
+
+No transacional, troque `postgres_olap` por `postgres_oltp` e `liga_sudoers_dw` por `liga_sudoers`.
+
+Depois de atualizar, rode `make subir` e cadastre de novo o usuário do Airflow e os conectores. O volume antigo fica sem uso até você rodar `make limpar`, que apaga os dois.
 
 ### 🧭 Onde eu parei? Fiz certo?
 
