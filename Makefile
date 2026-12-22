@@ -38,7 +38,7 @@ ajuda:  ## mostra esta ajuda
 	@echo ""
 	@echo "  Jornada Engenharia de Dados - Liga Sudoers"
 	@echo "  ---------------------------------------------------------------"
-	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
+	@grep -hE '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 	  | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[1m%-10s\033[0m %s\n", $$1, $$2}'
 	@echo ""
 	@echo "  Etapas do make conferir: 0 ambiente, 1 quickstart, 2 delta_lake,"
