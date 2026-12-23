@@ -157,15 +157,17 @@ testar-com-solucao: guarda-prova solucoes-existem trilha-existe subir ## (prova 
 # metadados do Airflow mora no volume do PostgreSQL transacional: ao recriar o
 # volume, o Airflow ficaria ligado a um banco que nao existe mais. Por isso o
 # banco e esperado de pe e o Airflow reinicia depois.
+# O volume "momento" tambem sai: o Docker so o preenche quando esta vazio, e com
+# o antigo nele um momento novo nao chega ao banco, que entao nao sobe.
 restaurar-momento: liga-env ## recarrega o momento (APAGA o banco; SIM=1 pula a confirmacao)
 	@if [ "$(SIM)" != "1" ]; then \
 	  echo "  Isto APAGA o banco e recarrega o momento $(MOMENTO)."; \
 	  printf "  Para confirmar, digite SIM: "; read r; \
 	  [ "$$r" = "SIM" ] || { echo "  Cancelado."; exit 1; }; \
 	fi
-	@$(DC) rm -sfv $(LIGA_SERVICO_BANCO) >/dev/null 2>&1 || true
+	@$(DC) rm -sfv $(LIGA_SERVICO_BANCO) liga-dados >/dev/null 2>&1 || true
 	@proj='$(LIGA_PROJETO)'; proj=$${proj:-$$(basename "$$PWD")}; \
-	 docker volume rm -f "$${proj}_$(LIGA_VOLUME_BANCO)" >/dev/null
+	 docker volume rm -f "$${proj}_$(LIGA_VOLUME_BANCO)" "$${proj}_momento" >/dev/null
 	@$(DC) up -d $(LIGA_SERVICO_BANCO)
 	@echo "  Momento $(MOMENTO) sera recarregado na subida do banco; aguardando..."
 	@n=0; until $(DC) exec -T $(LIGA_SERVICO_BANCO) pg_isready -q -h 127.0.0.1 -U $(LIGA_DB_USER) -d $(LIGA_DB_NAME); do \

@@ -504,6 +504,15 @@ rm -f "$at/fica_no_lake" "$at"/.cenarios/*
 rm -f "$at/chamadas"
 mka atualizar >/dev/null && [ "$(cat "$at/.liga.lock")" != "$trava" ] && grep -q '^volume rm' "$at/chamadas" \
   && ok "sem chamado aberto o atualizar segue" || fal "atualizar sem chamado aberto deveria trocar a versao e recarregar"
+# o volume "momento" so e preenchido quando esta vazio: para um momento novo chegar ao
+# banco ele sai junto, depois dos dois containers que o montam e antes de o banco subir
+# (sem isso o atualizar apaga o transacional e o PostgreSQL nao sobe de novo)
+n_de() { grep -n -m1 -E -- "$1" "$at/chamadas" | cut -d: -f1; }
+pg=$(n_de '^compose rm .*postgres-oltp'); ld=$(n_de '^compose rm .*liga-dados')
+vm=$(n_de '^volume rm .*atualizar_momento( |$)'); up=$(n_de '^compose up -d postgres-oltp')
+[ -n "$pg" ] && [ -n "$ld" ] && [ -n "$vm" ] && [ -n "$up" ] && [ "$pg" -lt "$vm" ] && [ "$ld" -lt "$vm" ] && [ "$vm" -lt "$up" ] \
+  && ok "restaurar o momento recria o volume de dados da Liga" \
+  || fal "o restaurar-momento precisa remover o liga-dados e o volume momento antes de subir o banco"
 
 # --- 12. taxa de fraude: cada lugar diz qual regra mediu. Valores da base que vem
 #         carregada (5.000 pedidos, momento v1-padrao-2026-09)
