@@ -33,8 +33,8 @@ Este repositório demonstra o fluxo tradicional **OLTP → CDC → ETL/ELT → D
 
 **Geradores de dados (Python):**
 
-* `airflow_dags/liga_sudoers_streaming.py` — cria streaming (data atual), **5%** de fraudes, com novos clientes/pedidos. Roda em laço contínuo.
-* **Carga histórica** (datas retroativas, cerca de **4,7%** de fraudes) — **já vem pronta**: na primeira subida, o `make subir` carrega, do momento da Liga, o transacional com **5.000 pedidos** e o DW correspondente. Não é preciso rodar nada.
+* `airflow_dags/liga_sudoers_streaming.py` — cria streaming (data atual), com novos clientes/pedidos; o gerador sorteia **5%** dos pedidos para fraude (metade troca o aparelho, metade a localização). Roda em laço contínuo.
+* **Carga histórica** (datas retroativas) — **já vem pronta**: na primeira subida, o `make subir` carrega, do momento da Liga, o transacional com **5.000 pedidos** e o DW correspondente. Não é preciso rodar nada. Nesses pedidos, a regra de localização (geohash fora de SP/MG/RJ) acha **0,9%**, a de aparelho (diferente do mais usado pelo cliente) **3,5%**, e um ou outro **4,4%**. O gerador marcou **4,7%** como fraude: esse rótulo conta também contas que dividem o mesmo aparelho, e não vem neste banco.
 
 ## 📺 Recursos complementares
 
@@ -286,15 +286,17 @@ make parar
 
 ### Já tinha este curso de antes? Leia antes de atualizar
 
-Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga. O que você fez na base antiga não é reaproveitado: as tabelas que você criou ou alterou no transacional e no DW, o usuário e o histórico do Airflow e o que a etapa 3 criou (a publicação, o usuário `debezium` e os dois conectores). Os seus arquivos na pasta do curso e o que está no MinIO continuam.
+Os bancos agora usam o PostgreSQL 16, e o banco antigo (PostgreSQL 15) não abre nele. Por isso o ambiente sobe com uma base nova, carregada do momento da Liga, com outros pedidos. O que a trilha gravou no MinIO veio dos pedidos antigos: se ficar lá, o `dbt` junta as duas bases (ou nem traz os pedidos novos), não dá erro e os totais saem errados. Por isso, depois de atualizar, você apaga o ambiente e recomeça a trilha da etapa 0. Os seus arquivos na pasta do curso continuam (o `plataforma/desenho.md`, por exemplo).
 
-**1. Antes de atualizar**, suba a versão antiga (`make subir`, ou `docker compose up -d`). Se você abriu algum chamado, feche (`make cenario c=0`). Para guardar uma tabela sua do DW:
+**1. Antes de atualizar**, suba a versão antiga (`make subir`, ou `docker compose up -d`). Se você abriu algum chamado, feche (`make cenario c=0`). Para guardar uma tabela **que você criou** no DW (troque `minha_tabela` pelo nome dela):
 
 ```bash
 docker exec postgres_olap pg_dump -U sudoers -d liga_sudoers_dw -t minha_tabela > minha_tabela.sql
 ```
 
 Se a tabela está no transacional, troque `postgres_olap` por `postgres_oltp`, `liga_sudoers_dw` por `liga_sudoers` e o nome do arquivo.
+
+**O que não volta:** as mudanças que você fez nas tabelas que já vêm no curso (`fato_pedidos`, `dim_pessoas`, `pedidos` e as outras), como coluna nova ou linha incluída, alterada ou apagada. Exportar e trazer de volta não funciona para elas: a base nova já tem essas tabelas, o `psql` responde `already exists` e a sua mudança não entra. Anote os comandos que você usou (`ALTER TABLE`, `UPDATE`…) e rode de novo depois de atualizar, conferindo se ainda fazem sentido: os pedidos são outros.
 
 **2. Atualize** com `git pull` (no app da Jornada, **Atualizar (git pull)**), e não com `make atualizar`, que apaga o transacional. Se o `git pull` parar com `Your local changes to the following files would be overwritten by merge` e os arquivos listados forem de `airflow_dags/__pycache__/`, são arquivos que o Airflow gera sozinho. Descarte-os e atualize de novo:
 
@@ -303,13 +305,22 @@ git checkout -- airflow_dags/__pycache__
 git pull
 ```
 
-**3. Depois de atualizar**, rode `make subir` e espere cerca de 1 minuto. Para trazer de volta a tabela que você exportou do DW (no transacional, troque os mesmos dois nomes):
+**3. Depois de atualizar**, apague o ambiente antigo e suba o novo:
+
+```bash
+make limpar   # lista o que vai apagar e pede que você digite APAGAR
+make subir
+```
+
+O `make limpar` apaga os bancos, o que está no MinIO, os tópicos e conectores do Kafka, o catálogo do Spark, o `dbt` instalado e o usuário do Airflow. Os arquivos da pasta do curso ficam. Espere cerca de 1 minuto e, para trazer de volta a tabela que você criou no DW (no transacional, troque os mesmos dois nomes):
 
 ```bash
 docker exec -i postgres_olap psql -U sudoers -d liga_sudoers_dw < minha_tabela.sql
 ```
 
-Depois cadastre de novo o usuário do Airflow (etapa 5) e refaça o que a etapa 3 cria. O volume antigo fica sem uso até você rodar `make limpar`, que apaga tudo, inclusive ele.
+Depois refaça a trilha desde a etapa 0 (o `make status` mostra qual é a próxima).
+
+**Já atualizou e não rodou o `make limpar`?** Faça o passo 3 assim mesmo, exportando antes (com o comando do passo 1) o que você criou depois de atualizar. Se a sua etapa 4 é de antes da atualização, o `make conferir e=4` reprova e diz por quê.
 
 ### 🧭 Onde eu parei? Fiz certo?
 
@@ -417,7 +428,7 @@ níveis estão prontos.
 | `make cenario c=j1` | abre o chamado `j1`: cria o problema e mostra o pedido |
 | `make dica c=j1` | a próxima dica (são 3: onde olhar, o que está errado, como resolver) |
 | `make conferir c=j1` | resolveu? sem estragar o resto? |
-| `make cenario c=0` | desfaz os chamados abertos (os seus arquivos ficam) |
+| `make cenario c=0` | desfaz os chamados abertos, com os serviços de pé: antes, `make subir` (os seus arquivos ficam) |
 | `make dbt` | roda a carga do dbt como a DAG `dbt_run_dag` (bronze, silver e gold); `make dbt m=gold`, só uma camada |
 
 Os três do Júnior passam pelo Debezium (`j1`, depois da etapa 3), pelo Spark e pelo

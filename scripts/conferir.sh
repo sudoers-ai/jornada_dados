@@ -99,6 +99,36 @@ delta() {
   else falhou "$3: falta(m)$faltam em s3a://$1/ ($4)"; fi
 }
 
+# Quem veio da versao anterior e nao rodou o make limpar ficou com tabelas
+# feitas com os pedidos antigos. O dbt junta os novos por cima (ou nem os traz)
+# sem dar erro. So vale com o volume do PostgreSQL 15, que so quem veio de la tem
+# (o make limpar o apaga): assim nao reprova quem comecou na base nova.
+veio_da_versao_antiga() {
+  local p
+  p=$(docker compose config 2>/dev/null | sed -n 's/^name: *//p' | head -1)
+  [ -n "$p" ] && docker volume ls -q --filter "label=com.docker.compose.project=$p" 2>/dev/null | grep -q '_postgres_oltp_data$'
+}
+# quando a tabela Delta foi gravada inteira pela ultima vez (ms desde 1970); o
+# merge do dbt so acrescenta e nao conta
+gravada_inteira_em() {
+  local f
+  for f in $(mc_ ls "c/$1/_delta_log/" | awk '{print $NF}' | grep '^[0-9]*\.json$'); do
+    mc_ cat "c/$1/_delta_log/$f" | grep '"operation":"[^"]*TABLE AS SELECT"' | grep -o '"timestamp":[0-9]*' | head -1 | cut -d: -f2
+  done | tail -1
+}
+# tabelas_de_antes "bucket/tabela ..." : as que sao anteriores a carga da base atual
+tabelas_de_antes() {
+  local base t em fora=""
+  veio_da_versao_antiga || return 0
+  base=$(oltp "SELECT (extract(epoch FROM min(carregado_em)) * 1000)::bigint FROM liga.momento")
+  [ -n "$base" ] || return 0
+  for t in $1; do
+    em=$(gravada_inteira_em "$t")
+    [ -n "$em" ] && [ "$em" -lt "$base" ] && fora="$fora $t"
+  done
+  echo "$fora"
+}
+
 buckets() {  # buckets "b1 b2 b3" "onde no roteiro"
   local faltam="" b
   for b in $1; do bucket "$b" || faltam="$faltam $b"; done
@@ -255,6 +285,9 @@ case "$e" in
   if LIMITE=30 dex spark bash -c 'export PATH=~/.local/bin:$PATH; command -v dbt' >/dev/null; then passou "dbt instalado no container spark"
   elif [ "$falhas" = "$antes" ]; then lembrete "as três camadas existem, mas o dbt não está mais instalado no container spark (ele some quando o container é recriado): reinstale para rodar de novo, inclusive pela DAG do Airflow (Instalando o DBT)"
   else falhou "dbt não está instalado no container spark (dbt_project/README.md, Instalando o DBT)"; fi
+  # todas as tabelas da etapa: olhando so algumas, quem refaz so elas passa com o lake misturado
+  velhas=$(tabelas_de_antes "bronze/pessoas bronze/categorias bronze/produtos bronze/pedidos bronze/itens_pedidos bronze/auditoria_pedidos silver/dim_pessoas silver/dim_produtos silver/fato_pedidos gold/itens_by_person")
+  [ -z "$velhas" ] || falhou "o lake ainda tem os pedidos da base de antes da atualização, em:$velhas. Os totais saem errados (README, Já tinha este curso de antes?: make limpar)"
   ;;
 
 # --------------------------------------------------------------------------

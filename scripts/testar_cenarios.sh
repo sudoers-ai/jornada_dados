@@ -31,7 +31,7 @@ fal() { echo "  ❌ $*"; falhas=$((falhas + 1)); }
 ultima() { sed 's/\x1b\[[0-9;]*m//g' | grep -v '^make' | grep -v '^\s*$' | tail -1; }
 
 bash scripts/cenario.sh abrir 0 >/dev/null
-for c in j1 j2 j3 p1 p2 p3 s1 s2 s3; do
+for c in ${CHAMADOS:-j1 j2 j3 p1 p2 p3 s1 s2 s3}; do   # CHAMADOS="j2 j3" testa so esses
   [ -d "cenarios/$c" ] || continue
   for f in chamado.md dica1.md dica2.md dica3.md abrir.sh desfazer.sh conferir.sh; do
     [ -f "cenarios/$c/$f" ] || fal "$c: falta cenarios/$c/$f"
@@ -51,6 +51,7 @@ for c in j1 j2 j3 p1 p2 p3 s1 s2 s3; do
   fi
 done
 bash scripts/cenario.sh abrir 0 >/dev/null
+ls .cenarios/*.aberto >/dev/null 2>&1 && fal "o make cenario c=0 do fim não desfez tudo"
 
 rm -rf .cenarios chamados
 cp -a "$guarda/." . 2>/dev/null

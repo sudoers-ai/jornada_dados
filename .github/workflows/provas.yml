@@ -3,8 +3,8 @@
 # gratuitos do GitHub (repositorio publico).
 #
 # Contrato que o Makefile do curso implementa:
-#   testar-sem-solucao  = as etapas reprovam sem nada feito + os chamados
-#                         reprovam sem s= + testar-docs (a sentinela).
+#   testar-sem-solucao  = as etapas reprovam sem nada feito + os chamados que
+#                         abrem sem a trilha feita reprovam + testar-docs.
 #   testar-com-solucao SOLUCOES=<pasta> = com a pasta de solucoes privada,
 #                         as solucoes aprovam e as erradas reprovam.
 #                         (usado SO pelo repositorio privado de provas)

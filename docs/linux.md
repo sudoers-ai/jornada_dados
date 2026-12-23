@@ -110,10 +110,14 @@ python -c "import psycopg2, faker; print('ok')"
 ## Passo 4 — Baixar o repositório
 
 ```bash
-cd ~
+mkdir -p ~/jornada
+cd ~/jornada
 git clone https://github.com/sudoers-ai/jornada_dados.git
 cd jornada_dados
 ```
+
+Já tinha baixado o curso em `~/jornada_dados`? Continue nessa pasta: nos comandos
+abaixo, troque o caminho por ela.
 
 ---
 
@@ -152,10 +156,10 @@ sozinho não funciona).
 **Vários terminais.** A trilha pede mais de um terminal: um dentro de um
 container (`docker exec -it spark bash`) e outro na sua máquina, para o
 `make conferir`. `Ctrl+Shift+T` abre uma nova aba. Numa janela nova, entre
-na pasta com `cd ~/jornada_dados`.
+na pasta com `cd ~/jornada/jornada_dados`.
 
 **Ao fim da sessão.** `make parar` para os serviços e **mantém** o seu
-progresso. Na próxima: `cd ~/jornada_dados` e `make subir`.
+progresso. Na próxima: `cd ~/jornada/jornada_dados` e `make subir`.
 
 ---
 

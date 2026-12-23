@@ -4,7 +4,7 @@
 
 Até aqui você moveu o dado pela arquitetura sem pensar muito em **como** ele é
 gravado em disco. Nesta etapa você grava **os mesmos dados** (a `fato_pedidos`,
-com mais de 15 mil linhas) em **três formatos** — CSV, JSON e Parquet — e
+com quase 15 mil linhas) em **três formatos** — CSV, JSON e Parquet — e
 compara duas coisas: **o tamanho** que cada um ocupa no lake e **como o Spark lê**
 cada um. É a diferença entre um formato de **texto** (CSV, JSON) e um formato
 **colunar e comprimido** (Parquet), que é o que o lake usa de verdade.
@@ -66,7 +66,7 @@ OPTIONS (
 SELECT count(*) FROM fato_pedidos_src;
 ```
 
-**Saída esperada:** um número grande (mais de 15 mil). É a quantidade de pedidos
+**Saída esperada:** um número grande (quase 15 mil). É a quantidade de pedidos
 que vamos gravar em cada formato.
 
 **Se der errado:** se vier `0` ou erro de conexão, o `postgres_olap` pode não

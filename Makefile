@@ -32,7 +32,7 @@ export UID := $(shell id -u)
 export GID := $(shell id -g)
 
 .PHONY: ajuda verificar instalar subir parar derruba limpar status conferir logs cenario dica cenarios sql spark-sql dbt \
-        testar-cenarios testar-docs testar-sem-solucao testar-com-solucao guarda-prova solucoes-existem
+        testar-cenarios testar-docs testar-sem-solucao testar-com-solucao guarda-prova solucoes-existem trilha-existe
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -107,6 +107,17 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 	@bash scripts/testar_cenarios.sh $(s)
 
 
+# ---- atualizar: recusa com chamado aberto (.cenarios/<c>.aberto) ----
+# A receita e a do liga.mk, que procura o estado em .cenarios.json; aqui o estado dos
+# chamados fica em .cenarios/ (um arquivo <c>.aberto por chamado, escrito por
+# scripts/cenario.sh), e este pre-requisito confere isso antes dela.
+atualizar: guarda-chamados
+.PHONY: guarda-chamados
+guarda-chamados:
+	@if ls .cenarios/*.aberto >/dev/null 2>&1; then \
+	  echo "  Feche o chamado antes: make cenario c=0"; exit 1; \
+	fi
+
 # -------------------------------------------------------- provas (publico/privado)
 # Guarda: as provas abaixo mexem no que e do aluno (chamados/, .cenarios/, tabelas
 # dos bancos). So rodam com CI=true (o GitHub ja define) ou SIM=1; sem isso o
@@ -124,15 +135,21 @@ testar-docs: ## (manutencao) sentinela da familia de imagens e das secoes de vid
 	@bash scripts/testar_guardas.sh
 	@$(MAKE) --no-print-directory conferir-videos
 
-testar-sem-solucao: guarda-prova subir ## (prova publica) etapas reprovam sem nada feito + trilha de referencia + chamados sem solucao + docs
+# Os chamados que abrem sem a trilha feita: so eles entram na prova publica.
+CHAMADOS_SEM_TRILHA := j2 j3 s3
+
+trilha-existe:
+	@test -f "$(SOLUCOES)/trilha/aplicar.sh" || { echo "  Falta o trilha/aplicar.sh na pasta de soluções: $(SOLUCOES)"; exit 1; }
+
+testar-sem-solucao: guarda-prova subir ## (prova publica) etapas reprovam sem nada feito + chamados que abrem sem a trilha + docs
 	@echo "  aguardando os servicos ficarem prontos..."
+	@bash scripts/esperar.sh
 	@bash scripts/testar_etapas_reprova.sh
-	@bash scripts/trilha_referencia.sh
-	@bash scripts/testar_cenarios.sh
+	@CHAMADOS="$(CHAMADOS_SEM_TRILHA)" bash scripts/testar_cenarios.sh
 	@$(MAKE) --no-print-directory testar-docs
 
-testar-com-solucao: guarda-prova solucoes-existem subir ## (prova privada) trilha de referencia + solucoes aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
-	@bash scripts/trilha_referencia.sh
+testar-com-solucao: guarda-prova solucoes-existem trilha-existe subir ## (prova privada) com a pasta privada: as solucoes aprovam (SOLUCOES=<pasta>)
+	@bash "$(SOLUCOES)/trilha/aplicar.sh" "$(CURDIR)"
 	@bash scripts/testar_cenarios.sh "$(SOLUCOES)"
 
 # ---- restaurar-momento: o Airflow reinicia no fim ----
@@ -140,15 +157,17 @@ testar-com-solucao: guarda-prova solucoes-existem subir ## (prova privada) trilh
 # metadados do Airflow mora no volume do PostgreSQL transacional: ao recriar o
 # volume, o Airflow ficaria ligado a um banco que nao existe mais. Por isso o
 # banco e esperado de pe e o Airflow reinicia depois.
+# O volume "momento" tambem sai: o Docker so o preenche quando esta vazio, e com
+# o antigo nele um momento novo nao chega ao banco, que entao nao sobe.
 restaurar-momento: liga-env ## recarrega o momento (APAGA o banco; SIM=1 pula a confirmacao)
 	@if [ "$(SIM)" != "1" ]; then \
 	  echo "  Isto APAGA o banco e recarrega o momento $(MOMENTO)."; \
 	  printf "  Para confirmar, digite SIM: "; read r; \
 	  [ "$$r" = "SIM" ] || { echo "  Cancelado."; exit 1; }; \
 	fi
-	@$(DC) rm -sfv $(LIGA_SERVICO_BANCO) >/dev/null 2>&1 || true
+	@$(DC) rm -sfv $(LIGA_SERVICO_BANCO) liga-dados >/dev/null 2>&1 || true
 	@proj='$(LIGA_PROJETO)'; proj=$${proj:-$$(basename "$$PWD")}; \
-	 docker volume rm -f "$${proj}_$(LIGA_VOLUME_BANCO)" >/dev/null
+	 docker volume rm -f "$${proj}_$(LIGA_VOLUME_BANCO)" "$${proj}_momento" >/dev/null
 	@$(DC) up -d $(LIGA_SERVICO_BANCO)
 	@echo "  Momento $(MOMENTO) sera recarregado na subida do banco; aguardando..."
 	@n=0; until $(DC) exec -T $(LIGA_SERVICO_BANCO) pg_isready -q -h 127.0.0.1 -U $(LIGA_DB_USER) -d $(LIGA_DB_NAME); do \

@@ -11,7 +11,7 @@ Para quem mantém o repositório. O aluno usa só os comandos do README.
 | `chamado.md` | o pedido: `# Título`, `**De:** quem pediu`, o que é "resolvido" e o passo a passo |
 | `dica1.md` a `dica3.md` | onde olhar, o que está errado, como resolver |
 | `abrir.sh` | cria o problema; chama `recusa "…"` quando falta um pré-requisito |
-| `desfazer.sh` | desfaz o que o `abrir.sh` fez (o `make cenario c=0` usa) |
+| `desfazer.sh` | desfaz o que o `abrir.sh` fez (o `make cenario c=0` usa). A linha `# usa:` lista todos os serviços de que ele precisa: com algum parado, o `c=0` recusa antes de mexer em qualquer coisa; com algum de pé sem responder (ou um `spark-sql` aberto), o chamado que o usa não é tocado. Cada passo é feito com `pg_desfaz`, `spark_apaga`, `minio_apaga` ou `retoma_conector`, que **conferem** o resultado; o que não se confirmar mantém o chamado aberto e manda repetir. Pedido nunca é apagado: no `j1` e no `p2`, a cliente ou o produto que já tem venda fica (o `c=0` avisa e fecha). Objeto do aluno que usa o que seria apagado (view, chave) recusa o passo do banco, e a mensagem diz qual é e o comando para tirá-lo, sem `CASCADE`. Pode rodar de novo sem estrago |
 | `conferir.sh` | chama `passou "…"` e `falhou "…"` para cada coisa que precisa estar certa |
 | `consulta.sql` | (opcional) a consulta com defeito: o `make cenario` copia para `chamados/<c>.sql` |
 | `modelo.sql` | (opcional) o modelo do dbt com defeito: o `abrir.sh` copia para `dbt_project/models/<camada>/chamados/` com `modelo_instala`, e o `desfazer.sh` o leva para `chamados/` com `modelo_guarda` |
@@ -58,7 +58,8 @@ Os três pedem a etapa 4 (o dbt e as camadas bronze, silver e gold).
 | `p3` | dbt, bronze | o modelo novo `bronze.avaliacoes` herda `materialized: table`; a conferência edita 15 avaliações, cadastra 40 e lê o `DESCRIBE HISTORY` |
 
 Como o Airflow é opcional na trilha (etapa 5), a conferência do `p1` roda os comandos das três
-tarefas da DAG, sem o Airflow. O Delta da trilha (3.2) não aceita subconsulta no `DELETE`: no
+tarefas da DAG, sem o Airflow. No `p2`, o produto do chamado ou de teste que ainda está no
+cadastro (o streaming vendeu, e ele não pode ser apagado) não conta como apagado. O Delta da trilha (3.2) não aceita subconsulta no `DELETE`: no
 `p2`, veja a dica 3.
 
 ## Os três do Sênior

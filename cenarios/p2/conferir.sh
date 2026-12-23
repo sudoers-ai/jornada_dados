@@ -25,6 +25,9 @@ else
       else
         passou "a carga do bronze e da silver rodou sem erro, como na DAG"
         ids=$(sort -u "$ESTADO/p2.ids" | tr '\n' ',' | sed 's/,$//')
+        # o que o streaming vendeu nao sai do cadastro, e por isso segue no lake: nao conta aqui
+        ficam=$(oltp "SELECT id FROM produtos WHERE id IN ($ids)")
+        [ -z "$ficam" ] || ids=$(tr ',' '\n' <<< "$ids" | grep -vxF "$ficam" | tr '\n' ',' | sed 's/,$//')
         r=$(spark_sql "WITH o AS (SELECT p.id FROM oltp.produtos p JOIN oltp.categorias c ON c.id = p.id_categoria)
           SELECT 'R',
             (SELECT count(*) FROM bronze.produtos WHERE id IN ($ids)),
